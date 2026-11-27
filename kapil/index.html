@@ -7,30 +7,284 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Kapil's Chinese Journey</title>
     <link rel="icon" href="../Untitled%20design.png">
+    <script>
+        (function () {
+            const t = localStorage.getItem('kapil-chinese-theme');
+            const dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
     <style>
+        :root {
+            color-scheme: light;
+            --bg: #ffffff;
+            --fg: #1a1a1a;
+            --muted: #666;
+            --line: #ddd;
+            --card: #f6f6f6;
+            --link: #0b57d0;
+            --btn: #f0f0f0;
+            --ok: #1a7f37;
+            --warn: #9a6700;
+            --bad: #c62828;
+            --t1: #d32f2f;
+            --t2: #2e7d32;
+            --t3: #1565c0;
+            --t4: #7b1fa2;
+            --t5: #777;
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #111315;
+            --fg: #e6e6e6;
+            --muted: #9a9a9a;
+            --line: #33363a;
+            --card: #1b1e21;
+            --link: #8ab4f8;
+            --btn: #24282c;
+            --ok: #57d16f;
+            --warn: #e3b341;
+            --bad: #ff7b72;
+            --t1: #ff6b6b;
+            --t2: #5fd068;
+            --t3: #6cb6ff;
+            --t4: #d29bff;
+            --t5: #9a9a9a;
+        }
+
+        html {
+            background: var(--bg);
+            color: var(--fg);
+        }
+
         body {
             max-width: 42rem;
             margin: 2rem auto;
             padding: 0 1rem;
             line-height: 1.5;
+            font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        }
+
+        a {
+            color: var(--link);
         }
 
         .big {
-            font-size: 2.5em;
+            font-size: 3em;
+            margin: 0.2em 0;
+            line-height: 1.2;
+        }
+
+        .prompt {
+            font-size: 1.6em;
             margin: 0.3em 0;
         }
 
         .muted {
-            color: #666;
+            color: var(--muted);
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.8em;
+            padding: 0 0.5em;
+            border: 1px solid var(--line);
+            border-radius: 1em;
+            color: var(--muted);
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            margin: 1rem 0;
         }
 
         .word {
             margin: 0.7em 0;
+            padding-bottom: 0.7em;
+            border-bottom: 1px solid var(--line);
         }
 
-        input {
+        input,
+        button {
             font: inherit;
             max-width: 100%;
+            color: var(--fg);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 0.3em 0.5em;
+        }
+
+        button {
+            background: var(--btn);
+            cursor: pointer;
+        }
+
+        #ans {
+            width: 18em;
+        }
+
+        .grades {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5em;
+            margin: 0.8em 0;
+        }
+
+        .grades button {
+            min-width: 5.5em;
+            padding: 0.5em 0.8em;
+            line-height: 1.2;
+        }
+
+        .grades small {
+            color: var(--muted);
+        }
+
+        .grades .sug {
+            outline: 2px solid var(--link);
+        }
+
+        .ok {
+            color: var(--ok);
+        }
+
+        .warn {
+            color: var(--warn);
+        }
+
+        .bad {
+            color: var(--bad);
+        }
+
+        .t1 { color: var(--t1); }
+        .t2 { color: var(--t2); }
+        .t3 { color: var(--t3); }
+        .t4 { color: var(--t4); }
+        .t5 { color: var(--t5); }
+
+        .say {
+            cursor: pointer;
+        }
+
+        #writer svg {
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--bg);
+        }
+
+        .sent {
+            font-size: 1.45em;
+            margin: 0.6em 0 0.1em;
+            padding: 0.15em 0.3em;
+            border-radius: 6px;
+        }
+
+        .sent.cur {
+            background: var(--card);
+            outline: 1px solid var(--line);
+        }
+
+        .tok {
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .tok:hover,
+        .tok.sel {
+            background: var(--btn);
+        }
+
+        .tok.unk {
+            text-decoration: underline dotted var(--warn);
+            text-underline-offset: 0.25em;
+        }
+
+        .sub {
+            margin: 0 0.3em 0.2em;
+        }
+
+        .gloss {
+            position: sticky;
+            bottom: 0.5rem;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 0.6rem 1rem;
+            margin-top: 1rem;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+        }
+
+        textarea {
+            font: inherit;
+            font-size: 1.15em;
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 6em;
+            color: var(--fg);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 0.5em;
+        }
+
+        .built {
+            min-height: 2.6em;
+            border-bottom: 2px solid var(--line);
+            padding: 0.3em 0;
+            margin: 0.6em 0;
+        }
+
+        .tiles button,
+        .built button {
+            font-size: 1.3em;
+            margin: 0.15em;
+            padding: 0.25em 0.6em;
+        }
+
+        .tiles button:disabled {
+            opacity: 0.25;
+        }
+
+        .opts button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin: 0.35em 0;
+            padding: 0.6em 0.8em;
+            font-size: 1.1em;
+        }
+
+        .progress {
+            height: 6px;
+            background: var(--line);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress div {
+            height: 100%;
+            background: var(--t2);
+        }
+
+        details summary {
+            cursor: pointer;
+            color: var(--link);
+        }
+
+        .plan li {
+            margin: 0.15em 0;
+        }
+
+        .bars {
+            font-family: ui-monospace, monospace;
+            font-size: 0.85em;
+            white-space: pre;
+            overflow-x: auto;
         }
     </style>
 </head>
@@ -40,12 +294,18 @@
     <script>
         const KEY = 'kapil-chinese-v1';
         const AUTH = 'kapil-chinese-auth';
+        const THEME = 'kapil-chinese-theme';
+        const MIN = 60000;
         const DAY = 86400000;
+        const STEPS = [1, 10];
+        const LEARN_AHEAD = 20 * MIN;
+        const KINDS = ['r', 's', 'l'];
+        const KIND_NAME = { r: 'Read', l: 'Listen', s: 'Recall' };
 
         const SEED = [
             { h: '你好', p: 'nǐ hǎo', m: 'hello', ex: '你好，我是 Kapil。', ee: "Hello, I'm Kapil." },
             { h: '谢谢', p: 'xièxie', m: 'thank you', ex: '谢谢你。', ee: 'Thank you.' },
-            { h: '再见', p: 'zài jiàn', m: 'goodbye', ex: '明天见。', ee: 'See you tomorrow.' },
+            { h: '再见', p: 'zài jiàn', m: 'goodbye', ex: '再见，明天见。', ee: 'Goodbye, see you tomorrow.' },
             { h: '请', p: 'qǐng', m: 'please', ex: '请坐。', ee: 'Please sit.' },
             { h: '对不起', p: 'duìbuqǐ', m: 'sorry', ex: '对不起，我迟到了。', ee: "Sorry, I'm late." },
             { h: '没关系', p: 'méi guānxi', m: "it's okay, no problem", ex: '没关系。', ee: 'It is okay.' },
@@ -96,29 +356,321 @@
             { h: '不错', p: 'búcuò', m: 'not bad, pretty good', ex: '不错。', ee: 'Not bad.' },
             { h: '太', p: 'tài', m: 'too, very', ex: '太好了。', ee: 'Great.' },
             { h: '会', p: 'huì', m: 'can, know how to', ex: '我会说中文。', ee: 'I can speak Chinese.' },
-            { h: '要', p: 'yào', m: 'to want', ex: '我要水。', ee: 'I want water.' }
+            { h: '要', p: 'yào', m: 'to want', ex: '我要水。', ee: 'I want water.' },
+            // HSK 1 — the rest of the beginner list, roughly in a useful order
+            { h: '不', p: 'bù', m: 'not, no', ex: '我不喝咖啡。', ee: "I don't drink coffee." },
+            { h: '叫', p: 'jiào', m: 'to be called', ex: '你叫什么名字？', ee: "What's your name?" },
+            { h: '名字', p: 'míngzi', m: 'name', ex: '你的名字是什么？', ee: 'What is your name?' },
+            { h: '认识', p: 'rènshi', m: 'to know (a person), to meet', ex: '我认识他。', ee: 'I know him.' },
+            { h: '高兴', p: 'gāoxìng', m: 'happy, glad', ex: '认识你很高兴。', ee: 'Nice to meet you.' },
+            { h: '不客气', p: 'bú kèqi', m: "you're welcome", ex: '谢谢！不客气。', ee: "Thanks! You're welcome." },
+            { h: '呢', p: 'ne', m: 'and you? (question particle)', ex: '我很好，你呢？', ee: "I'm good, and you?" },
+            { h: '人', p: 'rén', m: 'person', ex: '他是中国人。', ee: 'He is Chinese.' },
+            { h: '中国', p: 'Zhōngguó', m: 'China', ex: '我想去中国。', ee: 'I want to go to China.' },
+            { h: '汉语', p: 'Hànyǔ', m: 'Chinese (Mandarin) language', ex: '我会说汉语。', ee: 'I can speak Chinese.' },
+            { h: '哪', p: 'nǎ', m: 'which', ex: '你是哪国人？', ee: 'Which country are you from?' },
+            { h: '哪儿', p: 'nǎr', m: 'where', ex: '你去哪儿？', ee: 'Where are you going?' },
+            { h: '谁', p: 'shéi', m: 'who', ex: '他是谁？', ee: 'Who is he?' },
+            { h: '怎么', p: 'zěnme', m: 'how', ex: '这个字怎么读？', ee: 'How do you read this character?' },
+            { h: '怎么样', p: 'zěnmeyàng', m: 'how is it? how about', ex: '这个菜怎么样？', ee: 'How is this dish?' },
+            { h: '几', p: 'jǐ', m: 'how many (small number)', ex: '你几岁？', ee: 'How old are you?' },
+            { h: '一', p: 'yī', m: 'one', ex: '一，二，三！', ee: 'One, two, three!' },
+            { h: '二', p: 'èr', m: 'two', ex: '今天是二号。', ee: 'Today is the 2nd.' },
+            { h: '三', p: 'sān', m: 'three', ex: '我有三个苹果。', ee: 'I have three apples.' },
+            { h: '四', p: 'sì', m: 'four', ex: '我四点回家。', ee: 'I go home at four.' },
+            { h: '五', p: 'wǔ', m: 'five', ex: '这个五块钱。', ee: 'This is five yuan.' },
+            { h: '六', p: 'liù', m: 'six', ex: '我六点吃饭。', ee: 'I eat at six.' },
+            { h: '七', p: 'qī', m: 'seven', ex: '我七点去学校。', ee: 'I go to school at seven.' },
+            { h: '八', p: 'bā', m: 'eight', ex: '我有八本书。', ee: 'I have eight books.' },
+            { h: '九', p: 'jiǔ', m: 'nine', ex: '现在九点。', ee: "It's nine o'clock now." },
+            { h: '十', p: 'shí', m: 'ten', ex: '我十点睡觉。', ee: 'I go to bed at ten.' },
+            { h: '零', p: 'líng', m: 'zero', ex: '二零二六年。', ee: 'The year 2026.' },
+            { h: '个', p: 'gè', m: 'general measure word', ex: '我有三个朋友。', ee: 'I have three friends.' },
+            { h: '岁', p: 'suì', m: 'years old', ex: '我二十岁。', ee: "I'm twenty." },
+            { h: '点', p: 'diǎn', m: "o'clock", ex: '现在三点。', ee: "It's three o'clock." },
+            { h: '分钟', p: 'fēnzhōng', m: 'minute', ex: '请等五分钟。', ee: 'Please wait five minutes.' },
+            { h: '年', p: 'nián', m: 'year', ex: '我学了一年中文。', ee: "I've studied Chinese for a year." },
+            { h: '月', p: 'yuè', m: 'month', ex: '我十月去中国。', ee: "I'm going to China in October." },
+            { h: '号', p: 'hào', m: 'day of the month, number', ex: '今天几号？', ee: "What's the date today?" },
+            { h: '日', p: 'rì', m: 'day, sun', ex: '十月一日。', ee: 'October 1st.' },
+            { h: '星期', p: 'xīngqī', m: 'week', ex: '今天星期几？', ee: 'What day of the week is it?' },
+            { h: '上午', p: 'shàngwǔ', m: 'morning (before noon)', ex: '我上午工作。', ee: 'I work in the morning.' },
+            { h: '中午', p: 'zhōngwǔ', m: 'noon', ex: '我们中午吃饭。', ee: 'We eat at noon.' },
+            { h: '下午', p: 'xiàwǔ', m: 'afternoon', ex: '下午见。', ee: 'See you this afternoon.' },
+            { h: '时候', p: 'shíhou', m: 'time, moment', ex: '你什么时候来？', ee: 'When are you coming?' },
+            { h: '爸爸', p: 'bàba', m: 'dad', ex: '我爸爸是医生。', ee: 'My dad is a doctor.' },
+            { h: '妈妈', p: 'māma', m: 'mom', ex: '妈妈在工作。', ee: 'Mom is working.' },
+            { h: '儿子', p: 'érzi', m: 'son', ex: '她儿子五岁。', ee: 'Her son is five.' },
+            { h: '女儿', p: "nǚ'ér", m: 'daughter', ex: '他的女儿很漂亮。', ee: 'His daughter is pretty.' },
+            { h: '家', p: 'jiā', m: 'home, family', ex: '我在家。', ee: "I'm at home." },
+            { h: '同学', p: 'tóngxué', m: 'classmate', ex: '他是我的同学。', ee: "He's my classmate." },
+            { h: '先生', p: 'xiānsheng', m: 'Mr., sir', ex: '王先生是老师。', ee: 'Mr. Wang is a teacher.' },
+            { h: '小姐', p: 'xiǎojiě', m: 'Miss, young lady', ex: '李小姐在工作。', ee: 'Miss Li is working.' },
+            { h: '医生', p: 'yīshēng', m: 'doctor', ex: '她是医生。', ee: "She's a doctor." },
+            { h: '去', p: 'qù', m: 'to go', ex: '我去商店。', ee: "I'm going to the store." },
+            { h: '来', p: 'lái', m: 'to come', ex: '你来我家吧。', ee: 'Come over to my place.' },
+            { h: '回', p: 'huí', m: 'to return', ex: '我回家。', ee: "I'm going home." },
+            { h: '想', p: 'xiǎng', m: 'to want, to think', ex: '我想喝茶。', ee: "I'd like to drink tea." },
+            { h: '买', p: 'mǎi', m: 'to buy', ex: '我想买苹果。', ee: 'I want to buy apples.' },
+            { h: '做', p: 'zuò', m: 'to do, to make', ex: '你在做什么？', ee: 'What are you doing?' },
+            { h: '坐', p: 'zuò', m: 'to sit, to ride', ex: '请坐这儿。', ee: 'Please sit here.' },
+            { h: '住', p: 'zhù', m: 'to live (somewhere)', ex: '你住在哪儿？', ee: 'Where do you live?' },
+            { h: '能', p: 'néng', m: 'can, be able to', ex: '我能坐这儿吗？', ee: 'Can I sit here?' },
+            { h: '没', p: 'méi', m: "not (past), don't have", ex: '我没去学校。', ee: "I didn't go to school." },
+            { h: '爱', p: 'ài', m: 'to love', ex: '我爱我的妈妈。', ee: 'I love my mom.' },
+            { h: '读', p: 'dú', m: 'to read aloud', ex: '请读这个字。', ee: 'Please read this character.' },
+            { h: '说话', p: 'shuōhuà', m: 'to talk', ex: '他在说话。', ee: 'He is talking.' },
+            { h: '看见', p: 'kànjiàn', m: 'to see', ex: '我看见他了。', ee: 'I saw him.' },
+            { h: '学习', p: 'xuéxí', m: 'to study', ex: '我在学习中文。', ee: "I'm studying Chinese." },
+            { h: '睡觉', p: 'shuìjiào', m: 'to sleep', ex: '我想睡觉。', ee: 'I want to sleep.' },
+            { h: '打电话', p: 'dǎ diànhuà', m: 'to make a phone call', ex: '我给妈妈打电话。', ee: "I'm calling mom." },
+            { h: '喂', p: 'wèi', m: 'hello (on the phone)', ex: '喂，你好！', ee: 'Hello? (on the phone)' },
+            { h: '开', p: 'kāi', m: 'to open, to drive', ex: '请开门。', ee: 'Please open the door.' },
+            { h: '和', p: 'hé', m: 'and, with', ex: '我和朋友去学校。', ee: 'My friend and I go to school.' },
+            { h: '都', p: 'dōu', m: 'all, both', ex: '我们都是学生。', ee: 'We are all students.' },
+            { h: '大', p: 'dà', m: 'big', ex: '这个苹果很大。', ee: 'This apple is big.' },
+            { h: '小', p: 'xiǎo', m: 'small', ex: '我的家很小。', ee: 'My home is small.' },
+            { h: '多', p: 'duō', m: 'many, much', ex: '他有很多朋友。', ee: 'He has many friends.' },
+            { h: '少', p: 'shǎo', m: 'few, little', ex: '人很少。', ee: 'There are few people.' },
+            { h: '冷', p: 'lěng', m: 'cold', ex: '今天很冷。', ee: "It's cold today." },
+            { h: '热', p: 'rè', m: 'hot', ex: '今天太热了。', ee: "It's too hot today." },
+            { h: '漂亮', p: 'piàoliang', m: 'pretty, beautiful', ex: '她很漂亮。', ee: 'She is pretty.' },
+            { h: '天气', p: 'tiānqì', m: 'weather', ex: '今天天气很好。', ee: 'The weather is nice today.' },
+            { h: '下雨', p: 'xià yǔ', m: 'to rain', ex: '今天下雨了。', ee: "It's raining today." },
+            { h: '些', p: 'xiē', m: 'some', ex: '我买了一些水果。', ee: 'I bought some fruit.' },
+            { h: '上', p: 'shàng', m: 'on, above, up', ex: '书在桌子上。', ee: 'The book is on the table.' },
+            { h: '下', p: 'xià', m: 'below, down, next', ex: '我下个星期去北京。', ee: "I'm going to Beijing next week." },
+            { h: '里', p: 'lǐ', m: 'inside', ex: '水在杯子里。', ee: 'The water is in the cup.' },
+            { h: '前面', p: 'qiánmiàn', m: 'in front, ahead', ex: '商店在前面。', ee: 'The store is up ahead.' },
+            { h: '后面', p: 'hòumiàn', m: 'behind, at the back', ex: '学校在商店后面。', ee: 'The school is behind the store.' },
+            { h: '商店', p: 'shāngdiàn', m: 'store, shop', ex: '商店里有很多人。', ee: 'There are many people in the store.' },
+            { h: '饭店', p: 'fàndiàn', m: 'restaurant, hotel', ex: '我们在饭店吃饭。', ee: 'We eat at a restaurant.' },
+            { h: '医院', p: 'yīyuàn', m: 'hospital', ex: '他在医院工作。', ee: 'He works at a hospital.' },
+            { h: '火车站', p: 'huǒchēzhàn', m: 'train station', ex: '火车站在哪儿？', ee: "Where's the train station?" },
+            { h: '北京', p: 'Běijīng', m: 'Beijing', ex: '我想去北京。', ee: 'I want to go to Beijing.' },
+            { h: '出租车', p: 'chūzūchē', m: 'taxi', ex: '我们坐出租车去。', ee: "We're going by taxi." },
+            { h: '飞机', p: 'fēijī', m: 'airplane', ex: '我坐飞机去中国。', ee: "I'm flying to China." },
+            { h: '东西', p: 'dōngxi', m: 'thing, stuff', ex: '你买什么东西？', ee: 'What are you buying?' },
+            { h: '书', p: 'shū', m: 'book', ex: '这是我的书。', ee: 'This is my book.' },
+            { h: '本', p: 'běn', m: 'measure word for books', ex: '我有一本书。', ee: 'I have a book.' },
+            { h: '字', p: 'zì', m: 'character, word', ex: '我会写这个字。', ee: 'I can write this character.' },
+            { h: '杯子', p: 'bēizi', m: 'cup, glass', ex: '这是我的杯子。', ee: 'This is my cup.' },
+            { h: '桌子', p: 'zhuōzi', m: 'table, desk', ex: '桌子上有书。', ee: 'There are books on the table.' },
+            { h: '椅子', p: 'yǐzi', m: 'chair', ex: '这儿有一个椅子。', ee: "There's a chair here." },
+            { h: '衣服', p: 'yīfu', m: 'clothes', ex: '我想买衣服。', ee: 'I want to buy clothes.' },
+            { h: '电脑', p: 'diànnǎo', m: 'computer', ex: '我的电脑很小。', ee: 'My computer is small.' },
+            { h: '电视', p: 'diànshì', m: 'television', ex: '他在看电视。', ee: 'He is watching TV.' },
+            { h: '电影', p: 'diànyǐng', m: 'movie', ex: '我们去看电影吧。', ee: "Let's go see a movie." },
+            { h: '菜', p: 'cài', m: 'dish, vegetable', ex: '这个菜很好吃。', ee: 'This dish is delicious.' },
+            { h: '米饭', p: 'mǐfàn', m: 'cooked rice', ex: '我要米饭。', ee: 'I want rice.' },
+            { h: '水果', p: 'shuǐguǒ', m: 'fruit', ex: '我喜欢吃水果。', ee: 'I like eating fruit.' },
+            { h: '苹果', p: 'píngguǒ', m: 'apple', ex: '我喜欢吃苹果。', ee: 'I like eating apples.' },
+            { h: '块', p: 'kuài', m: 'yuan (money), piece', ex: '这个三块钱。', ee: 'This is three yuan.' },
+            { h: '狗', p: 'gǒu', m: 'dog', ex: '我喜欢狗。', ee: 'I like dogs.' },
+            { h: '猫', p: 'māo', m: 'cat', ex: '她有一只猫。', ee: 'She has a cat.' }
+        ];
+
+        // Graded stories (comprehensible input). Words are space-separated so each one can be tapped.
+        // gloss: words not in the deck -> [pinyin, meaning, isName]
+        const STORIES = [
+            {
+                id: 'friend', title: '我的朋友', en: 'My friend', level: 1,
+                gloss: { '小明': ['Xiǎo Míng', 'Xiao Ming (a name)', 1], '大卫': ['Dàwèi', 'David (a name)', 1], '好喝': ['hǎohē', 'tasty (drinks)'] },
+                s: [
+                    ['我 叫 小明 。', 'My name is Xiao Ming.'],
+                    ['我 是 学生 。', 'I am a student.'],
+                    ['我 有 一个 朋友 。', 'I have a friend.'],
+                    ['他 叫 大卫 。', 'His name is David.'],
+                    ['大卫 是 老师 。', 'David is a teacher.'],
+                    ['他 很 好 。', 'He is very nice.'],
+                    ['我们 都 喜欢 茶 。', 'We both like tea.'],
+                    ['今天 我们 喝 茶 。', 'Today we are drinking tea.'],
+                    ['茶 很 好喝 。', 'The tea is tasty.'],
+                    ['大卫 说 ： “ 谢谢 你 ！ ”', 'David says: "Thank you!"'],
+                    ['我 说 ： “ 不客气 。 ”', 'I say: "You\'re welcome."']
+                ]
+            },
+            {
+                id: 'day', title: '我的一天', en: 'My day', level: 1,
+                gloss: { '起床': ['qǐchuáng', 'to get up'], '吃饭': ['chīfàn', 'to eat (a meal)'], '还': ['hái', 'still, also, again'] },
+                s: [
+                    ['早上 七 点 ， 我 起床 。', 'At seven in the morning, I get up.'],
+                    ['我 喝 咖啡 ， 吃 一个 苹果 。', 'I drink coffee and eat an apple.'],
+                    ['八 点 ， 我 去 学校 。', 'At eight, I go to school.'],
+                    ['上午 我 学习 中文 。', 'In the morning I study Chinese.'],
+                    ['中午 我 和 同学 吃饭 。', 'At noon I eat with my classmates.'],
+                    ['下午 我 工作 。', 'In the afternoon I work.'],
+                    ['晚上 我 回 家 。', 'In the evening I go home.'],
+                    ['我 看 电视 ， 看 书 。', 'I watch TV and read books.'],
+                    ['十 点 ， 我 睡觉 。', 'At ten, I go to sleep.'],
+                    ['明天 我 还 去 学校 。', 'Tomorrow I go to school again.']
+                ]
+            },
+            {
+                id: 'family', title: '我的家', en: 'My family', level: 1,
+                gloss: { '大大': ['Dàda', 'Dada (the dog\'s name)', 1], '也': ['yě', 'also, too'], '它': ['tā', 'it'] },
+                s: [
+                    ['我 家 有 四 个 人 。', 'There are four people in my family.'],
+                    ['爸爸 、 妈妈 、 我 和 我 的 狗 。', 'Dad, mom, me, and my dog.'],
+                    ['我 爸爸 是 医生 ， 他 在 医院 工作 。', 'My dad is a doctor; he works at a hospital.'],
+                    ['我 妈妈 是 老师 。', 'My mom is a teacher.'],
+                    ['我 的 狗 叫 大大 。', 'My dog is called Dada.'],
+                    ['大大 很 大 ， 也 很 漂亮 。', 'Dada is very big, and very pretty too.'],
+                    ['它 喜欢 吃 米饭 。', 'It likes eating rice.'],
+                    ['狗 也 是 人 吗 ？', 'Is a dog a person too?'],
+                    ['妈妈 说 ： “ 是 ！ ”', 'Mom says: "Yes!"']
+                ]
+            },
+            {
+                id: 'restaurant', title: '在饭店', en: 'At the restaurant', level: 2,
+                gloss: { '吃饭': ['chīfàn', 'to eat (a meal)'], '问': ['wèn', 'to ask'], '这个': ['zhège', 'this one'], '老板': ['lǎobǎn', 'boss, owner'], '好吃': ['hǎochī', 'delicious'] },
+                s: [
+                    ['今天 中午 ， 我 和 妈妈 去 饭店 吃饭 。', 'Today at noon, mom and I go to a restaurant to eat.'],
+                    ['饭店 里 人 很 多 。', 'There are lots of people in the restaurant.'],
+                    ['妈妈 说 ： “ 我 想 吃 米饭 。 ”', 'Mom says: "I want to eat rice."'],
+                    ['我 想 吃 菜 。', 'I want to eat vegetables.'],
+                    ['我 问 ： “ 这个 菜 多少 钱 ？ ”', 'I ask: "How much is this dish?"'],
+                    ['老板 说 ： “ 十 块 。 ”', 'The owner says: "Ten yuan."'],
+                    ['我 说 ： “ 太 好 了 ！ ”', 'I say: "Great!"'],
+                    ['菜 很 好吃 。', 'The food is delicious.'],
+                    ['妈妈 很 高兴 。', 'Mom is very happy.']
+                ]
+            },
+            {
+                id: 'weather', title: '下雨了', en: "It's raining", level: 2,
+                gloss: { '也': ['yě', 'also, too'], '它': ['tā', 'it'], '出去': ['chūqù', 'to go out'], '知道': ['zhīdào', 'to know (a fact)'] },
+                s: [
+                    ['今天 天气 不 好 。', 'The weather is bad today.'],
+                    ['下雨 了 。', "It's raining."],
+                    ['我 不 想 去 商店 。', "I don't want to go to the store."],
+                    ['我 在 家 里 看 电影 。', "I'm watching a movie at home."],
+                    ['我 的 猫 在 椅子 上 。', 'My cat is on the chair.'],
+                    ['它 也 不 想 出去 。', "It doesn't want to go out either."],
+                    ['昨天 很 热 ， 今天 很 冷 。', 'Yesterday was hot, today is cold.'],
+                    ['明天 天气 怎么样 ？', 'What will the weather be like tomorrow?'],
+                    ['我 不 知道 。', "I don't know."]
+                ]
+            },
+            {
+                id: 'phone', title: '打电话', en: 'A phone call', level: 2,
+                gloss: { '小明': ['Xiǎo Míng', 'Xiao Ming (a name)', 1], '回来': ['huílai', 'to come back'] },
+                s: [
+                    ['喂 ， 你好 ！ 你 是 谁 ？', 'Hello? Hi! Who is this?'],
+                    ['我 是 小明 。 你 在 哪儿 ？', "It's Xiao Ming. Where are you?"],
+                    ['我 在 火车站 。', "I'm at the train station."],
+                    ['你 去 哪儿 ？', 'Where are you going?'],
+                    ['我 去 北京 。', "I'm going to Beijing."],
+                    ['你 什么 时候 回来 ？', 'When are you coming back?'],
+                    ['下 个 星期 。', 'Next week.'],
+                    ['好 ， 再见 ！', 'Okay, bye!'],
+                    ['再见 ！', 'Bye!']
+                ]
+            },
+            {
+                id: 'shopping', title: '买东西', en: 'Shopping', level: 3,
+                gloss: { '星期六': ['Xīngqīliù', 'Saturday'], '问': ['wèn', 'to ask'], '件': ['jiàn', 'measure word for clothes'], '一百': ['yìbǎi', 'one hundred'], '贵': ['guì', 'expensive'], '一些': ['yìxiē', 'some'], '便宜': ['piányi', 'cheap'] },
+                s: [
+                    ['星期六 ， 我 去 商店 买 东西 。', 'On Saturday, I go to the store to buy things.'],
+                    ['我 想 买 衣服 。', 'I want to buy clothes.'],
+                    ['这 件 衣服 很 漂亮 。', 'This piece of clothing is very pretty.'],
+                    ['我 问 ： “ 多少 钱 ？ ”', 'I ask: "How much?"'],
+                    ['小姐 说 ： “ 一百 块 。 ”', 'The shop assistant says: "100 yuan."'],
+                    ['太 贵 了 ！', 'Too expensive!'],
+                    ['我 没 买 衣服 。', "I didn't buy the clothes."],
+                    ['我 买 了 一些 水果 。', 'I bought some fruit.'],
+                    ['水果 很 便宜 。', 'The fruit is cheap.']
+                ]
+            },
+            {
+                id: 'learning', title: '学中文', en: 'Learning Chinese', level: 3,
+                gloss: {
+                    '一些': ['yìxiē', 'some'], '也': ['yě', 'also, too'], '难': ['nán', 'difficult'], '但是': ['dànshì', 'but'],
+                    '有意思': ['yǒu yìsi', 'interesting'], '每天': ['měitiān', 'every day'], '歌': ['gē', 'song'],
+                    '哪里': ['nǎlǐ', 'where; said twice ("哪里哪里") it is a modest reply to praise: "oh, not really"'], '明年': ['míngnián', 'next year']
+                },
+                s: [
+                    ['我 学 中文 学 了 一 年 。', "I've been studying Chinese for a year."],
+                    ['我 会 说 一些 汉语 ， 也 会 写 一些 字 。', 'I can speak some Chinese and can also write some characters.'],
+                    ['中文 的 字 很 难 ， 但是 很 有意思 。', 'Chinese characters are hard, but very interesting.'],
+                    ['我 每天 都 听 中文 。', 'I listen to Chinese every day.'],
+                    ['我 听 中文 歌 ， 看 中文 电影 。', 'I listen to Chinese songs and watch Chinese movies.'],
+                    ['我 的 中国 朋友 说 ： “ 你 的 中文 很 好 ！ ”', 'My Chinese friend says: "Your Chinese is great!"'],
+                    ['我 说 ： “ 哪里 哪里 。 ”', 'I say: "Oh, not really."'],
+                    ['明年 我 想 去 中国 。', 'Next year I want to go to China.']
+                ]
+            }
+        ];
+
+        const RESOURCES = [
+            ['Peppa Pig in Mandarin (小猪佩奇)', 'Start here. Short, simple everyday speech, and the pictures carry the meaning.', 'https://www.youtube.com/results?search_query=%E5%B0%8F%E7%8C%AA%E4%BD%A9%E5%A5%87'],
+            ['Comprehensible-input Mandarin videos', 'Beginner videos taught entirely in Chinese with drawings and gestures (search "Mandarin comprehensible input beginner").', 'https://www.youtube.com/results?search_query=mandarin+comprehensible+input+beginner'],
+            ['Mandarin Corner', 'Real conversations with Chinese, pinyin and English subtitles. Try their slow beginner videos once the stories here feel easy.', 'https://www.youtube.com/results?search_query=Mandarin+Corner+beginner'],
+            ['Du Chinese / Mandarin Companion', 'Graded readers for when you outgrow these stories (HSK 1–3 levels).', ''],
+            ['Lazy Chinese (podcast)', 'Natural-speed Chinese about everyday life. A goal for later, roughly HSK 3+.', '']
         ];
 
         const app = document.getElementById('app');
         if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
         let state = load();
         let view = 'study';
         let queue = [];
         let sessionReady = false;
-        let revealed = false;
+        let phase = 'front';
+        let result = null;
+        let typed = '';
+        let presentId = 0;
+        let spokenId = -1;
         let search = '';
 
-        function load() {
-            try {
-                const saved = JSON.parse(localStorage.getItem(KEY));
-                if (saved && Array.isArray(saved.words)) return saved;
-            } catch (e) { }
+        // ---------- storage ----------
+
+        function newCard(st) {
+            return { state: st, due: 0, it: 0, ef: 2.5, rep: 0, lapses: 0, step: 0 };
+        }
+
+        function newWord(s) {
             return {
-                words: SEED.map(w => Object.assign({ seen: false, rep: 0, ef: 2.5, it: 0, due: 0, lapses: 0 }, w)),
-                log: {},
-                dailyNew: 5,
-                dailyGoal: 10
+                h: s.h, p: s.p, m: s.m, ex: s.ex || '', ee: s.ee || '', note: s.note || '',
+                c: { r: newCard('new'), s: newCard('locked'), l: newCard('locked') }
             };
+        }
+
+        function migrateV1(w) {
+            const nw = newWord(w);
+            if (!w.seen) return nw;
+            const now = Date.now();
+            if ((w.rep || 0) > 0 || (w.it || 0) >= 1) {
+                Object.assign(nw.c.r, { state: 'review', it: Math.max(1, w.it || 1), due: w.due || now, ef: w.ef || 2.5, rep: w.rep || 1, lapses: w.lapses || 0 });
+                nw.c.s = Object.assign(newCard('review'), { it: 1, due: now });
+                nw.c.l = Object.assign(newCard('review'), { it: 1, due: now });
+            } else {
+                Object.assign(nw.c.r, { state: 'learn', step: 0, due: w.due || now, lapses: w.lapses || 0 });
+            }
+            return nw;
+        }
+
+        function load() {
+            let s = null;
+            try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+            if (!s || !Array.isArray(s.words)) s = { words: [], log: {}, dailyNew: 5, dailyGoal: 20 };
+            if (s.v !== 2) {
+                s.words = s.words.map(w => w.c ? w : migrateV1(w));
+                s.v = 2;
+            }
+            s.log = s.log || {};
+            s.removed = s.removed || [];
+            s.reads = s.reads || {};
+            s.input = s.input || {};
+            s.drillLog = s.drillLog || {};
+            s.xp = s.xp || 0;
+            if (s.hard == null) s.hard = true;
+            if (s.dailyNew == null) s.dailyNew = 5;
+            if (s.dailyGoal == null) s.dailyGoal = 20;
+            const have = new Set(s.words.map(w => w.h));
+            const removed = new Set(s.removed);
+            SEED.forEach(x => { if (!have.has(x.h) && !removed.has(x.h)) s.words.push(newWord(x)); });
+            return s;
         }
 
         function save() {
@@ -138,15 +690,16 @@
 
         function todayLog() {
             const k = dayKey();
-            if (!state.log[k]) state.log[k] = { new: 0, reviews: 0 };
-            return state.log[k];
+            if (!state.log[k]) state.log[k] = {};
+            const t = state.log[k];
+            t.new = t.new || 0; t.reviews = t.reviews || 0; t.rev = t.rev || 0; t.lapse = t.lapse || 0;
+            return t;
         }
 
         function streak() {
             const d = new Date();
             d.setHours(12, 0, 0, 0);
-            const t = todayLog();
-            if (!(t.reviews > 0)) d.setDate(d.getDate() - 1);
+            if (!(todayLog().reviews > 0)) d.setDate(d.getDate() - 1);
             let n = 0;
             while (state.log[dayKey(d)] && state.log[dayKey(d)].reviews > 0) {
                 n++;
@@ -155,45 +708,227 @@
             return n;
         }
 
-        function dueWords() {
-            const now = Date.now();
-            return state.words.filter(w => w.seen && w.due <= now);
+        // ---------- pinyin ----------
+
+        const MARK = {
+            'ā': 'a1', 'á': 'a2', 'ǎ': 'a3', 'à': 'a4', 'ē': 'e1', 'é': 'e2', 'ě': 'e3', 'è': 'e4',
+            'ī': 'i1', 'í': 'i2', 'ǐ': 'i3', 'ì': 'i4', 'ō': 'o1', 'ó': 'o2', 'ǒ': 'o3', 'ò': 'o4',
+            'ū': 'u1', 'ú': 'u2', 'ǔ': 'u3', 'ù': 'u4', 'ǖ': 'v1', 'ǘ': 'v2', 'ǚ': 'v3', 'ǜ': 'v4', 'ü': 'v0'
+        };
+        const SYL = /^(?:(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])(?:iang|iong|uang|ang|eng|ing|ong|ian|iao|uai|uan|van|ai|ei|ao|ou|an|en|in|un|vn|ia|ie|iu|ua|uo|ue|ve|ui|a|o|e|i|u|v)|ang|eng|ai|ei|ao|ou|an|en|er|a|o|e|r)$/;
+
+        function seg(s) {
+            const out = [];
+            const dead = new Set();
+            const go = i => {
+                if (i === s.length) return true;
+                if (dead.has(i)) return false;
+                for (let L = Math.min(6, s.length - i); L >= 1; L--) {
+                    if (SYL.test(s.slice(i, i + L))) {
+                        out.push(L);
+                        if (go(i + L)) return true;
+                        out.pop();
+                    }
+                }
+                dead.add(i);
+                return false;
+            };
+            return go(0) ? out : null;
         }
 
-        function buildQueue(all) {
-            const t = todayLog();
-            const now = Date.now();
-            const due = state.words.map((w, i) => ({ w, i }))
-                .filter(o => o.w.seen && o.w.due <= now)
-                .sort((a, b) => a.w.due - b.w.due)
-                .map(o => o.i);
-            const fresh = state.words.map((w, i) => ({ w, i })).filter(o => !o.w.seen);
-            const cap = all ? fresh.length : Math.max(0, (state.dailyNew || 5) - (t.new || 0));
-            return due.concat(fresh.slice(0, cap).map(o => o.i));
+        // Split pinyin (marks or tone numbers) into syllables: {s: original text, b: base letters, t: tone 1-5, x: tone was explicit}
+        function syllables(text) {
+            const chars = [...String(text || '').normalize('NFC').replace(/u:/gi, 'ü')];
+            const tokens = [];
+            let run = [];
+            const flush = digit => {
+                if (!run.length) return;
+                const base = run.map(c => c.b).join('');
+                const lens = seg(base) || [run.length];
+                let k = 0;
+                lens.forEach((L, idx) => {
+                    const part = run.slice(k, k + L);
+                    k += L;
+                    let t = part.reduce((a, c) => a || c.t, 0);
+                    if (!t && digit && idx === lens.length - 1) t = digit;
+                    tokens.push({ s: part.map(c => c.o).join(''), b: part.map(c => c.b).join(''), t: t || 5, x: !!t });
+                });
+                run = [];
+            };
+            for (const ch of chars) {
+                const lc = ch.toLowerCase();
+                if (MARK[lc]) run.push({ o: ch, b: MARK[lc][0], t: Number(MARK[lc][1]) });
+                else if (/[a-z]/.test(lc)) run.push({ o: ch, b: lc, t: 0 });
+                else if (/[0-5]/.test(ch) && run.length) {
+                    const d = Number(ch);
+                    run[run.length - 1].o += ch;
+                    flush(d === 0 ? 5 : d);
+                } else {
+                    flush(0);
+                    tokens.push({ sep: true, s: ch });
+                }
+            }
+            flush(0);
+            return tokens;
         }
 
-        function schedule(w, g) {
+        function colorPinyin(p) {
+            return syllables(p).map(x => x.sep ? esc(x.s) : '<span class="t' + x.t + '">' + esc(x.s.replace(/[0-5]$/, '')) + '</span>').join('');
+        }
+
+        const isCJK = ch => /[\u3400-\u9fff\uf900-\ufaff]/.test(ch);
+
+        function colorHanzi(h, p) {
+            const sy = syllables(p).filter(x => !x.sep);
+            const chars = [...h];
+            if (chars.filter(isCJK).length !== sy.length) return esc(h);
+            let k = 0;
+            return chars.map(ch => isCJK(ch) ? '<span class="t' + sy[k++].t + '">' + esc(ch) + '</span>' : esc(ch)).join('');
+        }
+
+        function checkAnswer(input, w) {
+            const raw = input.trim();
+            if (!raw) return null;
+            const strip = s => s.replace(/[\s，。！？、,.!?'’]/g, '');
+            if ([...raw].some(isCJK)) return strip(raw) === strip(w.h) ? 'ok' : 'wrong';
+            const e = syllables(w.p).filter(x => !x.sep);
+            const t = syllables(raw).filter(x => !x.sep);
+            if (e.map(x => x.b).join('') !== t.map(x => x.b).join('')) return 'wrong';
+            if (!t.some(x => x.x)) return 'notones';
+            if (e.length !== t.length) return 'tones';
+            const same = e.every((x, i) => {
+                const y = t[i].t;
+                if (x.t === y) return true;
+                if (x.b === 'bu' && x.t === 2 && y === 4) return true;
+                if (x.b === 'yi' && (x.t === 2 || x.t === 4) && y === 1) return true;
+                return false;
+            });
+            return same ? 'ok' : 'tones';
+        }
+
+        // ---------- scheduling ----------
+
+        function isDue(c, now) {
+            if (c.state === 'learn') return c.due <= now + LEARN_AHEAD;
+            if (c.state === 'review') return dayKey(c.due) <= dayKey(now);
+            return false;
+        }
+
+        function graduate(c, it, now) {
+            c.state = 'review';
+            c.relearn = false;
+            c.step = 0;
+            c.it = it;
+            c.rep = (c.rep || 0) + 1;
+            c.due = now + it * DAY;
+        }
+
+        function sched(c, g, fuzz) {
+            const now = Date.now();
+            if (c.state === 'new') {
+                c.state = 'learn';
+                c.step = 0;
+                c.due = now + STEPS[0] * MIN;
+                return;
+            }
+            if (c.state === 'learn') {
+                if (g === 'again') { c.step = 0; c.due = now + STEPS[0] * MIN; return; }
+                if (g === 'hard') { c.due = now + STEPS[Math.min(c.step, STEPS.length - 1)] * MIN; return; }
+                if (g === 'good') {
+                    c.step++;
+                    if (c.step < STEPS.length) { c.due = now + STEPS[c.step] * MIN; return; }
+                    return graduate(c, c.relearn ? Math.max(1, c.it) : 1, now);
+                }
+                return graduate(c, c.relearn ? Math.max(2, c.it + 1) : 4, now);
+            }
             if (g === 'again') {
-                w.it = 0;
-                w.rep = 0;
-                w.lapses = (w.lapses || 0) + 1;
-                w.due = Date.now() + 10 * 60 * 1000;
+                c.lapses = (c.lapses || 0) + 1;
+                c.ef = Math.max(1.3, c.ef - 0.2);
+                c.it = Math.max(1, Math.round(c.it * 0.3));
+                c.state = 'learn';
+                c.relearn = true;
+                c.step = 1;
+                c.due = now + STEPS[1] * MIN;
                 return;
             }
             if (g === 'hard') {
-                w.ef = Math.max(1.3, w.ef - 0.15);
-                w.rep = 0;
-                w.it = Math.max(1, Math.round((w.it || 1) * 1.2));
+                c.ef = Math.max(1.3, c.ef - 0.15);
+                c.it = Math.max(c.it + 1, Math.round(c.it * 1.2));
             } else if (g === 'good') {
-                w.rep++;
-                w.it = w.rep === 1 ? 1 : w.rep === 2 ? 7 : Math.max(1, Math.round(w.it * w.ef));
+                c.it = Math.max(c.it + 1, Math.round(c.it * c.ef));
             } else {
-                w.ef = Math.max(1.3, Math.min(3.2, w.ef + 0.15));
-                w.rep++;
-                w.it = w.rep === 1 ? 4 : Math.max(1, Math.round((w.it || 3) * w.ef * 1.3));
+                c.ef = Math.min(3.2, c.ef + 0.15);
+                c.it = Math.max(c.it + 2, Math.round(c.it * c.ef * 1.3));
             }
-            w.due = Date.now() + w.it * DAY;
+            if (fuzz && c.it >= 3) c.it = Math.max(1, Math.round(c.it * (0.95 + Math.random() * 0.1)));
+            c.rep = (c.rep || 0) + 1;
+            c.due = now + c.it * DAY;
         }
+
+        function fmtGap(ms) {
+            if (ms < 60 * MIN) return Math.max(1, Math.round(ms / MIN)) + 'm';
+            if (ms < DAY) return Math.round(ms / (60 * MIN)) + 'h';
+            const d = Math.round(ms / DAY);
+            return d < 30 ? d + 'd' : (d / 30).toFixed(1).replace(/\.0$/, '') + 'mo';
+        }
+
+        function preview(c, g) {
+            const x = JSON.parse(JSON.stringify(c));
+            sched(x, g, false);
+            return fmtGap(x.due - Date.now());
+        }
+
+        function hasVoice() {
+            return 'speechSynthesis' in window && window.speechSynthesis.getVoices().some(v => /^zh/i.test(v.lang));
+        }
+
+        function buildQueue(extraNew) {
+            const now = Date.now();
+            const today = dayKey(now);
+            const voice = hasVoice();
+            const learn = [];
+            const reviews = [];
+            state.words.forEach((w, i) => {
+                const answeredToday = KINDS.some(k => w.c[k].last === today);
+                let pick = null;
+                KINDS.forEach(k => {
+                    const c = w.c[k];
+                    if (k === 'l' && !voice) return;
+                    if (!isDue(c, now)) return;
+                    if (c.state === 'learn') return learn.push({ i, k, due: c.due });
+                    if (answeredToday) return;
+                    if (!pick || c.due < pick.due) pick = { i, k, due: c.due };
+                });
+                if (pick) reviews.push(pick);
+            });
+            learn.sort((a, b) => a.due - b.due);
+            reviews.sort((a, b) => a.due - b.due);
+            const t = todayLog();
+            const cap = extraNew ? extraNew : Math.max(0, state.dailyNew - t.new);
+            const fresh = state.words.map((w, i) => ({ i, k: 'r', w })).filter(o => o.w.c.r.state === 'new')
+                .sort((a, b) => (b.w.prio || 0) - (a.w.prio || 0)).slice(0, cap);
+            const out = learn.slice();
+            const gap = fresh.length ? Math.max(1, Math.floor(reviews.length / (fresh.length + 1))) : 0;
+            let f = 0;
+            reviews.forEach((r, n) => {
+                out.push(r);
+                if (gap && f < fresh.length && (n + 1) % gap === 0) out.push(fresh[f++]);
+            });
+            while (f < fresh.length) out.push(fresh[f++]);
+            return out.map(o => ({ i: o.i, k: o.k }));
+        }
+
+        function learningLater() {
+            let soonest = Infinity;
+            let n = 0;
+            state.words.forEach(w => KINDS.forEach(k => {
+                const c = w.c[k];
+                if (c.state === 'learn' && dayKey(c.due) === dayKey()) { n++; soonest = Math.min(soonest, c.due); }
+            }));
+            return { n, soonest };
+        }
+
+        // ---------- speech & writing ----------
 
         function pickVoice() {
             const voices = window.speechSynthesis.getVoices();
@@ -213,110 +948,957 @@
             return pool.slice().sort((a, b) => score(b) - score(a))[0];
         }
 
-        function speak(text) {
+        function speak(text, rate, onend) {
             if (!('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'zh-CN';
-            u.rate = 0.85;
+            u.rate = rate || 0.85;
             u.pitch = 1.05;
             const voice = pickVoice();
             if (voice) u.voice = voice;
+            if (onend) u.onend = onend;
             window.speechSynthesis.speak(u);
         }
 
+        let writerLoad = null;
+        function loadWriter() {
+            if (window.HanziWriter) return Promise.resolve();
+            if (!writerLoad) writerLoad = new Promise((res, rej) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/hanzi-writer@3.7/dist/hanzi-writer.min.js';
+                s.onload = res;
+                s.onerror = () => { writerLoad = null; rej(); };
+                document.head.appendChild(s);
+            });
+            return writerLoad;
+        }
+
+        function writerColors() {
+            const css = getComputedStyle(document.documentElement);
+            return {
+                strokeColor: css.getPropertyValue('--fg').trim(),
+                outlineColor: css.getPropertyValue('--line').trim(),
+                drawingColor: css.getPropertyValue('--link').trim(),
+                highlightColor: css.getPropertyValue('--t2').trim(),
+                radicalColor: css.getPropertyValue('--t1').trim()
+            };
+        }
+
+        function runWriter(h, mode) {
+            const el = document.getElementById('writer');
+            if (!el) return;
+            el.innerHTML = '<span class="muted">loading…</span>';
+            loadWriter().then(() => {
+                const chars = [...h].filter(isCJK);
+                let k = 0;
+                const next = () => {
+                    if (!document.body.contains(el)) return;
+                    if (k >= chars.length) {
+                        el.innerHTML = '<p class="ok">' + (mode === 'quiz' ? 'Written ✓' : '') + '</p>';
+                        return;
+                    }
+                    el.innerHTML = '<p class="muted">' + (mode === 'quiz' ? 'Write from memory (hint after 2 misses): ' : 'Stroke order: ') +
+                        (k + 1) + '/' + chars.length + '</p><div id="writer-box"></div>';
+                    const opts = Object.assign({ width: 170, height: 170, padding: 8, showOutline: mode !== 'quiz', showCharacter: false, showHintAfterMisses: 2, delayBetweenStrokes: 250 }, writerColors());
+                    const hw = HanziWriter.create('writer-box', chars[k], opts);
+                    const done = () => { k++; setTimeout(next, 700); };
+                    if (mode === 'quiz') hw.quiz({ onComplete: done });
+                    else hw.animateCharacter({ onComplete: done });
+                };
+                next();
+            }).catch(() => { el.innerHTML = '<span class="bad">Could not load the stroke data (offline?).</span>'; });
+        }
+
+        // ---------- views ----------
+
         function nav() {
-            return '<p><a href="#" data-act="study">Study</a> | <a href="#" data-act="dictionary">Dictionary</a> | ' +
-                '<a href="#" data-act="stats">Stats</a> | <a href="#" data-act="lock">Lock</a></p>';
+            const dark = document.documentElement.dataset.theme === 'dark';
+            const v = (name, label) => view === name ? '<b>' + label + '</b>' : '<a href="#" data-act="' + name + '">' + label + '</a>';
+            return '<p>' + [v('study', 'Study'), v('drill', 'Drill'), v('read', 'Read'), v('dictionary', 'Dictionary'), v('translate', 'Translate'), v('stats', 'Stats'),
+            '<a href="#" data-act="theme">' + (dark ? '☀︎ Light' : '☾ Dark') + '</a>', '<a href="#" data-act="lock">Lock</a>'].join(' | ') + '</p>';
+        }
+
+        function cloze(w) {
+            if (!w.ex || !w.ex.includes(w.h)) return '';
+            const blank = '＿'.repeat([...w.h].length);
+            return '<p>' + esc(w.ex.split(w.h).join(blank)) + '</p><p class="muted">' + esc(w.ee) + '</p>';
+        }
+
+        function back(w, i) {
+            const lapses = KINDS.reduce((a, k) => a + (w.c[k].lapses || 0), 0);
+            return '<p class="big">' + colorHanzi(w.h, w.p) + '</p>' +
+                '<p class="prompt">' + colorPinyin(w.p) + '</p>' +
+                '<p>' + esc(w.m) + '</p>' +
+                (w.ex ? '<p class="say" data-act="speak-text" data-t="' + esc(w.ex) + '">' + esc(w.ex) + ' 🔊</p><p class="muted">' + esc(w.ee) + '</p>' : '') +
+                (w.note ? '<p>💡 ' + esc(w.note) + '</p>' : '') +
+                (lapses >= 4 && !w.note ? '<p class="warn">You keep missing this one. Write yourself a mnemonic, for example a story about how the character looks.</p>' : '') +
+                '<p><a href="#" data-act="speak">Listen</a> · <a href="#" data-act="write">Write it</a> · ' +
+                '<a href="#" data-act="strokes">Stroke order</a> · <a href="#" data-act="note" data-i="' + i + '">' + (w.note ? 'Edit note' : 'Add mnemonic') + '</a></p>' +
+                '<div id="writer"></div>';
+        }
+
+        function gradeButtons(c, sug) {
+            const names = [['again', 'Again', 1], ['hard', 'Hard', 2], ['good', 'Good', 3], ['easy', 'Easy', 4]];
+            return '<div class="grades">' + names.map(([g, label, n]) =>
+                '<button data-act="grade" data-g="' + g + '"' + (g === sug ? ' class="sug"' : '') + '>' +
+                label + ' <small>' + n + '</small><br><small>' + preview(c, g) + '</small></button>').join('') + '</div>';
         }
 
         function renderStudy() {
-            if (!sessionReady) {
-                queue = buildQueue(false);
+            if (!sessionReady || !queue.length) {
+                queue = buildQueue(0);
                 sessionReady = true;
             }
-            if (!queue.length) {
-                return '<p>Done for today. Come back tomorrow for your reviews.</p>' +
-                    '<p><a href="#" data-act="extra">Practice extra</a></p>';
-            }
-            const w = state.words[queue[0]];
             const t = todayLog();
-            return '<p class="muted">Listen, recall, reveal, then grade. Hard words come back sooner.</p>' +
-                '<p>' + queue.length + ' left · today ' + (t.reviews || 0) + '/' + state.dailyGoal + ' · streak ' + streak() + ' days</p>' +
-                '<p class="big">' + esc(w.h) + '</p>' +
-                '<p><a href="#" data-act="speak">Listen</a></p>' +
-                (revealed
-                    ? '<p>' + esc(w.p) + ' — ' + esc(w.m) + '</p>' +
-                      '<p>' + esc(w.ex) + '</p><p class="muted">' + esc(w.ee) + '</p>' +
-                      '<p>Again <a href="#" data-act="grade" data-g="again">1</a> · ' +
-                      'Hard <a href="#" data-act="grade" data-g="hard">2</a> · ' +
-                      'Good <a href="#" data-act="grade" data-g="good">3</a> · ' +
-                      'Easy <a href="#" data-act="grade" data-g="easy">4</a></p>'
-                    : '<p><a href="#" data-act="reveal">Show meaning</a></p>');
+            const head = '<p>' + queue.length + ' left · today ' + t.reviews + '/' + state.dailyGoal +
+                ' · new ' + t.new + '/' + state.dailyNew + ' · streak ' + streak() + (streak() === 1 ? ' day' : ' days') + '</p>';
+            if (!queue.length) {
+                const later = learningLater();
+                return head + '<div class="card"><p>Flashcards done for now. 🎉</p>' +
+                    (later.n ? '<p>' + later.n + ' card' + (later.n > 1 ? 's are' : ' is') + ' still in learning. Come back in about ' +
+                        fmtGap(Math.max(MIN, later.soonest - LEARN_AHEAD - Date.now())) + ' and they will show up here.</p>' : '<p>Come back tomorrow for your reviews. Spacing is what makes words stick.</p>') +
+                    '<p><b>Today\'s plan</b></p>' + planHTML() +
+                    '</div><p><a href="#" data-act="extra">Learn 5 more new words</a></p>';
+            }
+            const { i, k } = queue[0];
+            const w = state.words[i];
+            const c = w.c[k];
+            const isNew = c.state === 'new';
+            const label = '<p><span class="tag">' + (isNew ? 'New word' : KIND_NAME[k]) + '</span>' +
+                (c.state === 'learn' ? ' <span class="tag">learning</span>' : '') + '</p>';
+
+            if (isNew) {
+                return head + '<div class="card">' + label + back(w, i) +
+                    '<p class="muted">Say it out loud 3 times. Next you will be tested on it a few times today.</p>' +
+                    '<div class="grades"><button data-act="grade" data-g="good" class="sug">Got it <small>Space</small></button></div></div>';
+            }
+
+            let front = '';
+            if (k === 'r') {
+                front = '<p class="muted">What does this mean, and how do you say it?</p><p class="big">' + esc(w.h) + '</p>';
+            } else if (k === 'l') {
+                front = '<p class="muted">Listen. What does it mean?</p><p class="big"><a href="#" data-act="speak">🔊</a></p>' +
+                    '<p><a href="#" data-act="speak-slow">slower</a></p>';
+            } else {
+                front = '<p class="muted">How do you say this in Chinese?</p><p class="prompt">' + esc(w.m) + '</p>' + cloze(w);
+                if (phase === 'front') {
+                    front += '<form id="say"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" ' +
+                        'placeholder="ni3 hao3, or type 汉字" value="' + esc(typed) + '"> <button type="submit">Check</button></form>';
+                }
+            }
+
+            if (phase === 'front') {
+                return head + '<div class="card">' + label + front +
+                    '<p><a href="#" data-act="reveal">' + (k === 's' ? 'Show answer (say it out loud first)' : 'Show answer <small class="muted">Space</small>') + '</a></p></div>';
+            }
+
+            let fb = '';
+            let sug = '';
+            if (k === 's' && result) {
+                const yours = '<br><span class="muted">You typed:</span> ' + (/[a-z]/i.test(typed) ? colorPinyin(typed) : esc(typed));
+                if (result === 'ok') { fb = '<p class="ok">✓ Correct</p>'; sug = 'good'; }
+                else if (result === 'tones') { fb = '<p class="warn">Sounds right, but the tones are off.' + yours + '</p>'; sug = 'hard'; }
+                else if (result === 'notones') { fb = '<p class="warn">Right sounds. Add tone numbers next time (ni3 hao3).</p>'; sug = 'hard'; }
+                else { fb = '<p class="bad">✗ Not quite.' + yours + '</p>'; sug = 'again'; }
+            }
+            return head + '<div class="card">' + label + (k === 's' ? '<p class="muted">' + esc(w.m) + '</p>' : '') + fb + back(w, i) +
+                gradeButtons(c, sug) + '</div>' +
+                '<p class="muted">Grade honestly: Again if you didn\'t get it, Hard if you were slow or unsure. Keys 1–4.</p>';
+        }
+
+        function status(w) {
+            const r = w.c.r;
+            if (r.state === 'new') return 'new';
+            if (r.state === 'learn') return 'learning';
+            const next = Math.min(...KINDS.map(k => w.c[k]).filter(c => c.state === 'review' || c.state === 'learn').map(c => c.due));
+            const gap = next - Date.now();
+            return gap <= 0 ? 'due' : 'next in ' + fmtGap(gap);
         }
 
         function wordRows() {
             const q = search.trim().toLowerCase();
+            const plain = s => syllables(s).map(x => x.sep ? x.s : x.b).join('').replace(/v/g, 'u');
             return state.words.map((w, i) => ({ w, i }))
-                .filter(o => !q || (o.w.h + ' ' + o.w.p + ' ' + o.w.m).toLowerCase().includes(q))
-                .map(o => '<div class="word">' + esc(o.w.h) + ' — ' + esc(o.w.p) + ' — ' + esc(o.w.m) +
+                .filter(o => !q || (o.w.h + ' ' + o.w.p + ' ' + plain(o.w.p) + ' ' + o.w.m + ' ' + (o.w.note || '')).toLowerCase().includes(q))
+                .map(o => '<div class="word"><span class="prompt">' + colorHanzi(o.w.h, o.w.p) + '</span> ' + colorPinyin(o.w.p) + ' — ' + esc(o.w.m) +
+                    ' <span class="tag">' + status(o.w) + '</span>' +
                     (o.w.ex ? '<br><span class="muted">' + esc(o.w.ex) + ' · ' + esc(o.w.ee) + '</span>' : '') +
-                    ' · <a href="#" data-act="speak-word" data-i="' + o.i + '">listen</a>' +
+                    (o.w.note ? '<br>💡 ' + esc(o.w.note) : '') +
+                    '<br><a href="#" data-act="speak-word" data-i="' + o.i + '">listen</a>' +
+                    ' · <a href="#" data-act="note" data-i="' + o.i + '">' + (o.w.note ? 'edit note' : 'add note') + '</a>' +
                     ' · <a href="#" data-act="delete" data-i="' + o.i + '">delete</a></div>').join('');
-        }
-
-        function renderDictionary() {
-            return '<form id="add">' +
-                '<input name="h" placeholder="中文" required> ' +
-                '<input name="p" placeholder="pinyin" required> ' +
-                '<input name="m" placeholder="meaning" required><br>' +
-                '<input name="ex" placeholder="example sentence"> ' +
-                '<input name="ee" placeholder="example translation"> ' +
-                '<button type="submit">Add</button></form>' +
-                '<p><input id="search" placeholder="Search" value="' + esc(search) + '"></p>' +
-                '<div id="list">' + wordRows() + '</div>' +
-                '<p class="muted">Your dictionary and review schedule are stored in this browser.</p>';
         }
 
         function renderStats() {
             const t = todayLog();
-            const learned = state.words.filter(w => w.seen).length;
-            return '<p>Words ' + state.words.length + ' · learned ' + learned + ' · due ' + dueWords().length +
-                ' · streak ' + streak() + ' days</p>' +
-                '<p>Today: ' + (t.new || 0) + ' new, ' + (t.reviews || 0) + ' reviews, goal ' + state.dailyGoal + '</p>' +
-                '<form id="limits">Daily goal <input name="goal" type="number" min="1" max="100" value="' + esc(state.dailyGoal) + '"> ' +
-                'New words <input name="fresh" type="number" min="0" max="50" value="' + esc(state.dailyNew) + '"> ' +
+            const now = Date.now();
+            const by = { new: 0, learn: 0, review: 0 };
+            state.words.forEach(w => { by[w.c.r.state] = (by[w.c.r.state] || 0) + 1; });
+            const allCards = state.words.flatMap(w => KINDS.map(k => w.c[k]));
+            const dueNow = buildQueue(0).length;
+            let rev = 0, lapse = 0;
+            for (let d = 0; d < 30; d++) {
+                const l = state.log[dayKey(now - d * DAY)];
+                if (l) { rev += l.rev || 0; lapse += l.lapse || 0; }
+            }
+            const forecast = [];
+            for (let d = 1; d <= 7; d++) {
+                const key = dayKey(now + d * DAY);
+                const n = allCards.filter(c => c.state === 'review' && dayKey(c.due) === key).length;
+                forecast.push(new Date(now + d * DAY).toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + n);
+            }
+            let bars = '';
+            for (let d = 13; d >= 0; d--) {
+                const key = dayKey(now - d * DAY);
+                const n = (state.log[key] && state.log[key].reviews) || 0;
+                bars += key.slice(5) + ' ' + '█'.repeat(Math.min(40, Math.ceil(n / 2))) + ' ' + n + '\n';
+            }
+            const leeches = state.words.map((w, i) => ({ w, i })).filter(o => KINDS.reduce((a, k) => a + (o.w.c[k].lapses || 0), 0) >= 4);
+            const last = state.lastExport ? Math.floor((now - state.lastExport) / DAY) : null;
+            const backupWarn = by.review > 0 && (last == null || last >= 7);
+            return '<p>Words ' + state.words.length + ' · learned ' + by.review + ' · learning ' + by.learn + ' · not started ' + by.new + '</p>' +
+                '<p>Due now ' + dueNow + ' · streak ' + streak() + ' · retention (30 days) ' + (rev ? Math.round(100 * (1 - lapse / rev)) + '%' : '—') +
+                ' <span class="muted">(aim for 85–90%. If it\'s lower, add fewer new words.)</span></p>' +
+                '<p>Today: ' + t.new + ' new, ' + t.reviews + ' answers · drill ' + ((state.drillLog[dayKey()] || {}).xp || 0) + ' XP · input ' + inputToday().min + ' min</p>' +
+                '<p>All time: ' + state.xp + ' drill XP · ' + (Object.values(state.input).reduce((a, x) => a + (x.min || 0), 0) / 60).toFixed(1) + ' hours of input · ' +
+                Object.values(state.reads).reduce((a, n) => a + n, 0) + ' stories read</p>' +
+                '<p>Next 7 days: ' + forecast.join(' · ') + '</p>' +
+                '<div class="bars">' + esc(bars) + '</div>' +
+                (leeches.length ? '<p><b>Trouble words</b>. Write a mnemonic for these: ' + leeches.map(o =>
+                    '<a href="#" data-act="note" data-i="' + o.i + '">' + esc(o.w.h) + '</a>').join(' ') + '</p>' : '') +
+                '<form id="limits">Daily goal <input name="goal" type="number" min="1" max="200" value="' + esc(state.dailyGoal) + '"> ' +
+                'New words/day <input name="fresh" type="number" min="0" max="50" value="' + esc(state.dailyNew) + '"> ' +
                 '<button type="submit">Save</button></form>' +
+                '<h3>Backup</h3>' +
+                '<p class="muted">Progress lives only in this browser. Export it now and then so you can restore it or move to another device.</p>' +
+                (backupWarn ? '<p class="warn">' + (last == null ? 'No backup yet.' : 'Last backup ' + last + ' days ago.') + '</p>' : '') +
+                '<p><button data-act="export">Export</button> <label><button data-act="import-pick">Import</button>' +
+                '<input id="import" type="file" accept="application/json,.json" hidden></label></p>' +
                 '<p><a href="#" data-act="reset">Reset deck</a></p>';
         }
 
         function render() {
+            const views = { dictionary: renderDictionary, stats: renderStats, read: renderRead, translate: renderTranslate, drill: renderDrill, study: renderStudy };
             app.innerHTML = nav() +
-                '<h1>Kapil\'s Chinese Journey</h1>' +
-                (view === 'dictionary' ? renderDictionary() : view === 'stats' ? renderStats() : renderStudy());
+                '<h1>Kapil\'s Chinese Journey</h1>' + (views[view] || renderStudy)();
+            if (view === 'drill' && drill && drill.items && !drill.done && drill.phase === 'q' && drill.spoken !== drill.idx) {
+                const it = drill.items[drill.idx];
+                if (it.type === 'dict' || it.type === 'listen' || it.type === 'tones') {
+                    drill.spoken = drill.idx;
+                    drillAudio(it);
+                }
+            }
+            if (view === 'drill') {
+                const ans = document.getElementById('ans');
+                if (ans && window.matchMedia('(pointer: fine)').matches) ans.focus();
+            }
+            if (view === 'study' && queue.length) {
+                const { i, k } = queue[0];
+                const c = state.words[i].c[k];
+                if (k === 'l' && phase === 'front' && c.state !== 'new' && spokenId !== presentId) {
+                    spokenId = presentId;
+                    speak(state.words[i].h);
+                }
+                const ans = document.getElementById('ans');
+                if (ans && window.matchMedia('(pointer: fine)').matches) ans.focus();
+            }
+        }
+
+        // ---------- full dictionary (CC-CEDICT, lazy) ----------
+
+        let DICT = null;
+        let DICT_LIST = null;
+        let dictLoading = null;
+        let dictFailed = false;
+
+        function loadDict() {
+            if (DICT) return Promise.resolve();
+            if (!dictLoading) {
+                dictLoading = fetch('dict.tsv').then(r => {
+                    if (!r.ok) throw new Error('http ' + r.status);
+                    return r.text();
+                }).then(txt => {
+                    const map = new Map();
+                    const list = [];
+                    for (const line of txt.split('\n')) {
+                        if (!line) continue;
+                        const a = line.split('\t');
+                        const e = { h: a[0], p: a[1], d: a[2] || '' };
+                        list.push(e);
+                        const arr = map.get(e.h);
+                        if (arr) arr.push(e); else map.set(e.h, [e]);
+                    }
+                    DICT = map;
+                    DICT_LIST = list;
+                    dictFailed = false;
+                }).catch(e => {
+                    dictLoading = null;
+                    dictFailed = true;
+                    throw e;
+                });
+            }
+            return dictLoading;
+        }
+
+        function whenDict(fn) {
+            if (DICT) return;
+            loadDict().then(fn, () => render());
+        }
+
+        const short = (d, n) => (d && d.length > (n || 80)) ? d.slice(0, n || 80) + '…' : (d || '');
+        const isWordTok = t => [...t].some(isCJK);
+        const plainPy = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/v/g, 'u').replace(/[^a-z]/g, '');
+        const tonesOf = s => syllables(s).filter(x => !x.sep).map(x => x.t).join('');
+
+        const GLOSS = {};
+        STORIES.forEach(st => Object.assign(GLOSS, st.gloss));
+
+        function deckWord(h) {
+            return state.words.find(w => w.h === h);
+        }
+
+        function lookupAny(t) {
+            const w = deckWord(t);
+            if (w) return { h: t, p: w.p, m: w.m, w };
+            const g = GLOSS[t];
+            if (g) return { h: t, p: g[0], m: g[1], name: !!g[2] };
+            if (DICT && DICT.has(t)) {
+                const e = DICT.get(t)[0];
+                return { h: t, p: e.p, m: e.d, dict: true };
+            }
+            return null;
+        }
+
+        function known(t) {
+            if (!isWordTok(t)) return true;
+            const w = deckWord(t);
+            if (w) return w.c.r.state !== 'new';
+            const g = GLOSS[t];
+            return !!(g && g[2]);
+        }
+
+        // Greedy longest-match segmentation over deck + story glossary + CC-CEDICT
+        function tokenize(text, deckOnly) {
+            const deck = new Set(state.words.map(w => w.h));
+            const has = s => deck.has(s) || !!GLOSS[s] || (!deckOnly && DICT && DICT.has(s));
+            const chars = [...String(text || '')];
+            const out = [];
+            let i = 0;
+            while (i < chars.length) {
+                const ch = chars[i];
+                if (isCJK(ch)) {
+                    let take = 1;
+                    for (let L = Math.min(7, chars.length - i); L > 1; L--) {
+                        const part = chars.slice(i, i + L);
+                        if (part.every(isCJK) && has(part.join(''))) { take = L; break; }
+                    }
+                    out.push(chars.slice(i, i + take).join(''));
+                    i += take;
+                } else if (/[A-Za-z0-9]/.test(ch)) {
+                    let j = i;
+                    while (j < chars.length && /[A-Za-z0-9'’]/.test(chars[j])) j++;
+                    out.push(chars.slice(i, j).join(''));
+                    i = j;
+                } else if (/\s/.test(ch)) {
+                    i++;
+                } else {
+                    out.push(ch);
+                    i++;
+                }
+            }
+            return out;
+        }
+
+        function searchDict(q) {
+            q = q.trim();
+            const res = { zh: [], py: [], en: [], parts: null };
+            if (!q || !DICT) return res;
+            const deck = new Set(state.words.map(w => w.h));
+            if ([...q].some(isCJK)) {
+                const exact = DICT.get(q) || [];
+                const more = [];
+                for (const e of DICT_LIST) {
+                    if (e.h !== q && e.h.includes(q)) {
+                        more.push(e);
+                        if (more.length > 600) break;
+                    }
+                }
+                more.sort((a, b) => (b.h.startsWith(q) - a.h.startsWith(q)) || (deck.has(b.h) - deck.has(a.h)) || a.h.length - b.h.length);
+                res.zh = exact.concat(more.slice(0, 50));
+                if (!exact.length && [...q].length > 1) res.parts = tokenize(q).filter(isWordTok);
+                return res;
+            }
+            const pq = plainPy(q);
+            if (pq && seg(pq)) {
+                if (DICT_LIST[0].q == null) DICT_LIST.forEach(e => { e.q = plainPy(e.p); });
+                const explicit = /[1-5]/.test(q) || q.normalize('NFD') !== q;
+                const qt = explicit ? tonesOf(q) : null;
+                const rank = e => (deck.has(e.h) ? -2 : 0) + (/^[A-Z]/.test(e.p) ? 1 : 0) + e.h.length * 0.1;
+                let exact = DICT_LIST.filter(e => e.q === pq);
+                if (qt) {
+                    const toned = exact.filter(e => tonesOf(e.p) === qt);
+                    if (toned.length) exact = toned;
+                }
+                exact.sort((a, b) => rank(a) - rank(b));
+                const pre = pq.length >= 3 ? DICT_LIST.filter(e => e.q !== pq && e.q.startsWith(pq)).sort((a, b) => rank(a) - rank(b) || a.q.length - b.q.length).slice(0, 15) : [];
+                res.py = exact.slice(0, 40).concat(pre);
+            }
+            const ql = q.toLowerCase();
+            if (/[a-z]/.test(ql) && ql.length >= 2) {
+                const reW = new RegExp('(^|[^a-z])' + ql.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z])');
+                const scored = [];
+                for (const e of DICT_LIST) {
+                    const d = e.d.toLowerCase();
+                    if (!d.includes(ql)) continue;
+                    const segs = d.split('; ');
+                    let s;
+                    if (segs.some(x => x === ql || x === 'to ' + ql || x === 'a ' + ql || x === 'an ' + ql || x === 'the ' + ql)) s = 0;
+                    else if (reW.test(d)) s = 2;
+                    else continue;
+                    if (segs[0] === ql || segs[0] === 'to ' + ql) s -= 0.5;
+                    if (deck.has(e.h)) s -= 1.5;
+                    if (/^[A-Z]/.test(e.p)) s += 1.5;
+                    s += e.h.length * 0.15 + Math.min(1, e.d.length / 300);
+                    scored.push([s, e]);
+                }
+                scored.sort((a, b) => a[0] - b[0]);
+                res.en = scored.slice(0, 40).map(x => x[1]);
+            }
+            return res;
+        }
+
+        function charsHTML(h) {
+            if (!DICT || [...h].length < 2) return '';
+            return '<p class="muted">' + [...h].filter(isCJK).map(ch => {
+                const e = DICT.get(ch);
+                return '<b>' + esc(ch) + '</b> ' + (e ? colorPinyin(e[0].p) + ' ' + esc(short(e[0].d, 50)) : '');
+            }).join('<br>') + '</p>';
+        }
+
+        function addToDeck(h, p, m, ex, ee) {
+            if (deckWord(h)) return;
+            const w = newWord({ h, p, m: short(m, 70), ex: ex || '', ee: ee || '' });
+            w.prio = Date.now();
+            state.words.push(w);
+            state.removed = state.removed.filter(x => x !== h);
+            sessionReady = false;
+            save();
+        }
+
+        let dictOpen = '';
+
+        function dictRow(e) {
+            const inDeck = !!deckWord(e.h);
+            return '<div class="word"><span class="prompt">' + colorHanzi(e.h, e.p) + '</span> ' + colorPinyin(e.p) +
+                ' <a href="#" data-act="speak-text" data-t="' + esc(e.h) + '">🔊</a><br>' + esc(short(e.d, 240)) + '<br>' +
+                (inDeck ? '<span class="tag">in deck</span>' : '<a href="#" data-act="dict-add" data-h="' + esc(e.h) + '" data-p="' + esc(e.p) + '">+ add to deck</a>') +
+                ([...e.h].length > 1 ? ' · <a href="#" data-act="dict-chars" data-h="' + esc(e.h) + '">characters</a>' : '') +
+                (dictOpen === e.h ? charsHTML(e.h) : '') + '</div>';
+        }
+
+        function dictResultsHTML() {
+            if (!search.trim()) return '<p class="muted">Search ~118,000 words by 汉字, pinyin (ni hao / ni3 hao3 / nǐ hǎo) or English.</p>';
+            if (!DICT) return dictFailed ? '<p class="bad">Could not load the dictionary.</p>' : '<p class="muted">Loading dictionary (~3 MB, first time only)…</p>';
+            const r = searchDict(search);
+            let html = '';
+            if (r.parts && r.parts.length) {
+                html += '<p class="muted">Not one word. Here it is split into words:</p>' + r.parts.map(t => {
+                    const e = DICT.get(t);
+                    return e ? dictRow(e[0]) : '';
+                }).join('');
+            }
+            if (r.zh.length) html += r.zh.map(dictRow).join('');
+            if (r.py.length) html += '<h4>Pinyin matches</h4>' + r.py.map(dictRow).join('');
+            if (r.en.length) html += '<h4>English matches</h4>' + r.en.map(dictRow).join('');
+            return html || '<p class="muted">No matches.</p>';
+        }
+
+        function renderDictionary() {
+            return '<p><input id="search" placeholder="Look up any word: 汉字, pinyin or English" value="' + esc(search) + '" style="width:100%;box-sizing:border-box"></p>' +
+                '<div id="dres">' + dictResultsHTML() + '</div>' +
+                '<h3>My deck (' + state.words.length + ')</h3>' +
+                '<details><summary>Add your own word</summary><form id="add">' +
+                '<input name="h" placeholder="中文" required> ' +
+                '<input name="p" placeholder="pinyin (nǐ hǎo or ni3 hao3)" required> ' +
+                '<input name="m" placeholder="meaning" required><br>' +
+                '<input name="ex" placeholder="example sentence"> ' +
+                '<input name="ee" placeholder="example translation"> ' +
+                '<input name="note" placeholder="mnemonic (optional)"> ' +
+                '<button type="submit">Add</button></form></details>' +
+                '<div id="list">' + wordRows() + '</div>' +
+                '<p class="muted">Dictionary data: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a>, CC BY-SA 4.0.</p>';
+        }
+
+        // ---------- reader (stories + translator breakdown) ----------
+
+        let readId = null;
+        const rd = { py: false, en: false, showEn: {}, sel: null, playing: -1 };
+        const tr = { text: '', out: '', err: '', busy: false, sents: [] };
+
+        const storySents = st => st.s.map(([zh, en]) => ({ toks: zh.split(' ').filter(Boolean), en }));
+        const sentText = s => s.toks.join('');
+
+        function curSents() {
+            if (view === 'read' && readId) return storySents(STORIES.find(x => x.id === readId));
+            if (view === 'translate') return tr.sents;
+            return [];
+        }
+
+        function coverage(st) {
+            const words = st.s.flatMap(([zh]) => zh.split(' ')).filter(isWordTok);
+            return words.length ? Math.round(100 * words.filter(known).length / words.length) : 100;
+        }
+
+        function readerHTML(sents) {
+            return sents.map((s, n) => {
+                const toks = s.toks.map((t, j) => isWordTok(t)
+                    ? '<span class="tok' + (known(t) ? '' : ' unk') + (rd.sel && rd.sel.n === n && rd.sel.j === j ? ' sel' : '') +
+                    '" data-act="tok" data-n="' + n + '" data-j="' + j + '">' + esc(t) + '</span>'
+                    : esc(t)).join('');
+                const py = rd.py ? '<p class="sub">' + s.toks.filter(isWordTok).map(t => colorPinyin((lookupAny(t) || {}).p || '?')).join(' ') + '</p>' : '';
+                const en = s.en ? (rd.en || rd.showEn[n] ? '<p class="sub muted">' + esc(s.en) + '</p>'
+                    : '<p class="sub"><a href="#" class="muted" data-act="en" data-n="' + n + '">English</a></p>') : '';
+                return '<p class="sent' + (rd.playing === n ? ' cur' : '') + '">' + toks +
+                    ' <a href="#" data-act="sent" data-n="' + n + '" style="font-size:0.6em">🔊</a></p>' + py + en;
+            }).join('');
+        }
+
+        function glossHTML() {
+            if (!rd.sel) return '';
+            const s = curSents()[rd.sel.n];
+            if (!s) return '';
+            const t = s.toks[rd.sel.j];
+            const L = lookupAny(t);
+            const w = deckWord(t);
+            let action = '';
+            if (w) action = w.c.r.state === 'new'
+                ? (w.prio ? '<span class="tag">queued as your next new word</span>' : '<a href="#" data-act="prio">Learn it next</a>')
+                : '<span class="tag">in your deck · ' + status(w) + '</span>';
+            else if (L && !L.name) action = '<a href="#" data-act="addtok">+ Add to deck</a> <span class="muted">(with this sentence as its example)</span>';
+            return '<div class="gloss"><p style="margin:0"><a href="#" data-act="unsel" style="float:right">✕</a>' +
+                '<span class="prompt">' + (L ? colorHanzi(t, L.p) : esc(t)) + '</span> ' + (L ? colorPinyin(L.p) : '') +
+                ' <a href="#" data-act="speak-text" data-t="' + esc(t) + '">🔊</a></p>' +
+                '<p style="margin:0.3em 0">' + (L ? esc(short(L.m, 200)) : DICT ? 'Not in the dictionary.' : 'Loading dictionary…') + '</p>' +
+                charsHTML(t) + (action ? '<p style="margin:0.3em 0">' + action + '</p>' : '') + '</div>';
+        }
+
+        function inputToday() {
+            const k = dayKey();
+            if (!state.input[k]) state.input[k] = { min: 0, stories: 0 };
+            return state.input[k];
+        }
+
+        function renderRead() {
+            if (readId) {
+                const st = STORIES.find(x => x.id === readId);
+                const cov = coverage(st);
+                return '<p><a href="#" data-act="read-list">← All stories</a></p>' +
+                    '<h2>' + esc(st.title) + ' <span class="muted">' + esc(st.en) + '</span></h2>' +
+                    '<p class="muted">You know ' + cov + '% of the words. New ones are underlined, so tap them. Read it in Chinese first, and open the English only for a sentence you can\'t work out. Then listen to it all with your eyes closed.</p>' +
+                    '<p><button data-act="playall">' + (rd.playing >= 0 ? '■ Stop' : '▶ Listen to it all') + '</button> ' +
+                    '<button data-act="toggle-py">Pinyin: ' + (rd.py ? 'on' : 'off') + '</button> ' +
+                    '<button data-act="toggle-en">English: ' + (rd.en ? 'on' : 'off') + '</button></p>' +
+                    readerHTML(storySents(st)) +
+                    '<p><button data-act="finish">I read it ✓</button> <span class="muted">read ' + (state.reads[st.id] || 0) + '× so far. Re-reading counts.</span></p>' +
+                    glossHTML();
+            }
+            const list = STORIES.map(st => ({ st, cov: coverage(st), n: state.reads[st.id] || 0 }));
+            const unread = list.filter(o => !o.n).sort((a, b) => b.cov - a.cov);
+            const next = (unread[0] || list.slice().sort((a, b) => a.n - b.n)[0]).st.id;
+            const inp = inputToday();
+            return '<p class="muted">Comprehensible input: you acquire a language by understanding lots of it. Pick stories where you already know about 90%+ of the words. The flashcards get you there, and the stories make the words stick.</p>' +
+                list.map(o => '<div class="word"><a href="#" data-act="open-story" data-id="' + o.st.id + '"><span class="prompt">' + esc(o.st.title) + '</span></a> ' +
+                    esc(o.st.en) + ' <span class="tag">level ' + o.st.level + '</span> <span class="tag ' + (o.cov >= 90 ? 'ok' : o.cov >= 75 ? 'warn' : 'bad') + '">' + o.cov + '% known</span>' +
+                    (o.n ? ' <span class="tag">read ' + o.n + '×</span>' : '') + (o.st.id === next ? ' <b>← up next</b>' : '') + '</div>').join('') +
+                '<p class="muted">Want to read something else? Paste any Chinese text into <a href="#" data-act="translate">Translate</a> and it becomes a tap-to-look-up reader.</p>' +
+                '<h3>Listening and watching</h3>' +
+                '<p>Today: ' + inp.min + ' min logged. Aim for 20+ min a day of real Chinese you mostly understand.</p>' +
+                '<form id="inlog"><input name="min" type="number" min="1" max="600" placeholder="minutes" style="width:7em"> ' +
+                '<button type="submit">Log input</button></form>' +
+                '<ul>' + RESOURCES.map(([name, why, url]) => '<li>' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(name) + '</a>' : '<b>' + esc(name) + '</b>') +
+                    ': ' + esc(why) + '</li>').join('') + '</ul>';
+        }
+
+        function playAll() {
+            const sents = curSents();
+            const go = n => {
+                if (rd.playing !== n) return;
+                document.querySelectorAll('.sent').forEach((el, k) => el.classList.toggle('cur', k === n));
+                if (n >= sents.length) { rd.playing = -1; render(); return; }
+                speak(sentText(sents[n]), 0.8, () => {
+                    if (rd.playing !== n) return;
+                    rd.playing = n + 1;
+                    setTimeout(() => go(n + 1), 500);
+                });
+            };
+            rd.playing = 0;
+            render();
+            go(0);
+        }
+
+        function stopPlay() {
+            rd.playing = -1;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        }
+
+        // ---------- translator ----------
+
+        function decodeEntities(s) {
+            const ta = document.createElement('textarea');
+            ta.innerHTML = s || '';
+            return ta.value;
+        }
+
+        function breakdown(zh, en) {
+            const parts = String(zh || '').split(/(?<=[。！？!?\n])/).map(x => x.trim()).filter(Boolean);
+            return parts.map(p => ({ toks: tokenize(p), en: parts.length === 1 ? en : '' }));
+        }
+
+        async function doTranslate() {
+            const text = tr.text.trim();
+            if (!text || tr.busy) return;
+            tr.busy = true;
+            tr.err = '';
+            rd.sel = null;
+            render();
+            const zh = [...text].some(isCJK);
+            const dictReady = loadDict().catch(() => { });
+            try {
+                const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 500)) + '&langpair=' + (zh ? 'zh-CN|en' : 'en|zh-CN');
+                const j = await (await fetch(url)).json();
+                tr.out = decodeEntities(j && j.responseData ? j.responseData.translatedText : '');
+                if (j && j.responseStatus && Number(j.responseStatus) !== 200) tr.err = String(j.responseDetails || 'Translation failed.');
+            } catch (e) {
+                tr.out = '';
+                tr.err = 'Translation service unreachable. The word-by-word breakdown still works.';
+            }
+            await dictReady;
+            tr.sents = breakdown(zh ? text : tr.out, zh ? tr.out : text);
+            tr.busy = false;
+            render();
+        }
+
+        function renderTranslate() {
+            const newWords = [...new Set(tr.sents.flatMap(s => s.toks).filter(t => isWordTok(t) && !deckWord(t) && lookupAny(t) && !lookupAny(t).name))];
+            return '<p class="muted">Type English or paste Chinese. You get a translation plus a word-by-word breakdown you can tap. ' +
+                'Full sentences go to the free MyMemory translation API, and the word breakdown runs in your browser.</p>' +
+                '<textarea id="trtext" placeholder="I want to drink tea tomorrow / 我明天想喝茶">' + esc(tr.text) + '</textarea>' +
+                '<p><button data-act="do-translate">' + (tr.busy ? 'Translating…' : 'Translate') + '</button> <span class="muted">⌘/Ctrl + Enter</span></p>' +
+                (tr.err ? '<p class="bad">' + esc(tr.err) + '</p>' : '') +
+                (tr.out ? '<div class="card"><p class="prompt">' + esc(tr.out) + '</p>' +
+                    ([...tr.out].some(isCJK) ? '<p><a href="#" data-act="speak-text" data-t="' + esc(tr.out) + '">🔊 Listen</a></p>' : '') + '</div>' : '') +
+                (tr.sents.length ? '<h3>Word by word</h3><p><button data-act="toggle-py">Pinyin: ' + (rd.py ? 'on' : 'off') + '</button> ' +
+                    (rd.playing >= 0 ? '<button data-act="playall">■ Stop</button>' : '<button data-act="playall">▶ Listen</button>') + '</p>' +
+                    readerHTML(tr.sents) +
+                    (newWords.length ? '<p><button data-act="add-all">+ Add ' + newWords.length + ' new word' + (newWords.length > 1 ? 's' : '') + ' to deck</button> <span class="muted">' + esc(newWords.join(' ')) + '</span></p>' : '') +
+                    glossHTML() : '');
+        }
+
+        // ---------- drill: hard, Duolingo-style exercises ----------
+
+        let drill = null;
+        const pick = a => a[Math.floor(Math.random() * a.length)];
+        const shuffle = a => {
+            a = a.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        };
+
+        function sentencePool() {
+            const seen = new Set();
+            const pool = [];
+            const add = (toks, en) => {
+                const words = toks.filter(isWordTok);
+                const key = words.join('');
+                if (words.length < 2 || seen.has(key) || !en) return;
+                seen.add(key);
+                pool.push({ toks, words, en, unk: words.filter(t => !known(t)).length });
+            };
+            STORIES.forEach(st => st.s.forEach(([zh, en]) => add(zh.split(' ').filter(Boolean), en)));
+            state.words.forEach(w => { if (w.ex && w.ee) add(tokenize(w.ex, true), w.ee); });
+            return pool;
+        }
+
+        const sentPy = s => s.words.map(t => (lookupAny(t) || {}).p || '').join(' ');
+
+        function makeItem(type, ctx) {
+            const { sents, words, pool } = ctx;
+            if (type === 'tones') {
+                const cands = words.filter(w => syllables(w.p).filter(x => !x.sep).some(x => x.t !== 5));
+                if (!cands.length) return null;
+                const w = pick(cands);
+                const sy = syllables(w.p).filter(x => !x.sep);
+                const right = sy.map(x => x.t);
+                const opts = [right];
+                for (let g = 0; g < 80 && opts.length < 4; g++) {
+                    const o = right.map(t => t === 5 ? 5 : (Math.random() < 0.65 ? 1 + Math.floor(Math.random() * 4) : t));
+                    if (!opts.some(p => p.join() === o.join())) opts.push(o);
+                }
+                const order = shuffle(opts.map((o, j) => j));
+                return { type, w, sy, opts: order.map(j => opts[j]), ans: order.indexOf(0) };
+            }
+            if (type === 'cloze') {
+                const cs = sents.filter(s => s.words.some(t => deckWord(t) && known(t)));
+                if (!cs.length) return null;
+                const s = pick(cs);
+                const t = pick(s.words.filter(x => deckWord(x) && known(x)));
+                return { type, s, t, w: deckWord(t), input: true };
+            }
+            if (!sents.length) return null;
+            const s = pick(sents);
+            if (type === 'listen') {
+                const others = shuffle(pool.filter(x => x.en !== s.en)).slice(0, 3).map(x => x.en);
+                const opts = shuffle([s.en, ...others]);
+                return { type, s, opts, ans: opts.indexOf(s.en) };
+            }
+            if (type === 'type' || (type === 'dict' && state.hard)) return { type, s, input: true };
+            const extra = shuffle([...new Set(words.map(w => w.h))].filter(h => !s.words.includes(h))).slice(0, state.hard ? 5 : 3);
+            return { type, s, tiles: shuffle([...s.words, ...extra]), built: [] };
+        }
+
+        async function startDrill() {
+            drill = { loading: true };
+            render();
+            await loadDict().catch(() => { });
+            const knownWords = state.words.filter(w => w.c.r.state !== 'new');
+            const words = knownWords.length >= 6 ? knownWords : state.words.slice(0, 30);
+            const pool = sentencePool();
+            let sents = pool.filter(s => s.unk === 0);
+            if (sents.length < 8) sents = pool.slice().sort((a, b) => a.unk - b.unk).slice(0, Math.max(12, sents.length));
+            const ctx = { sents, words, pool };
+            const types = shuffle(['build', 'build', 'build', 'dict', 'dict', 'tones', 'tones', 'tones', 'cloze', 'cloze', 'listen', 'type']);
+            const items = types.map(t => makeItem(t, ctx) || makeItem('build', ctx)).filter(Boolean);
+            drill = { items, idx: 0, ok: 0, bad: 0, xp: 0, start: Date.now(), phase: 'q', res: null, spoken: -1, starter: knownWords.length < 6 };
+            typed = '';
+            render();
+        }
+
+        function drillAudio(it, slow) {
+            if (it.type === 'tones') return speak(it.w.h, slow ? 0.55 : 0.8);
+            if (it.s) return speak(sentText(it.s), slow ? 0.55 : 0.85);
+        }
+
+        function drillCheck(choice) {
+            const it = drill.items[drill.idx];
+            let ok = false;
+            let msg = '';
+            if (it.tiles) ok = it.built.map(j => it.tiles[j]).join('') === it.s.words.join('');
+            else if (it.opts) ok = choice === it.ans;
+            else {
+                const target = it.type === 'cloze' ? it.w : { h: it.s.words.join(''), p: sentPy(it.s) };
+                const r = checkAnswer(String(choice || ''), target);
+                ok = r === 'ok';
+                if (r === 'tones') msg = 'Right sounds, wrong tones.';
+                if (r === 'notones') msg = 'Right sounds, but tones are required.';
+            }
+            drill.phase = 'fb';
+            drill.res = { ok, msg, choice };
+            if (ok) {
+                drill.ok++;
+                drill.xp += it.retry ? 5 : 10;
+            } else {
+                drill.bad++;
+                if (!it.retry) drill.items.push(Object.assign({}, it, { retry: true, built: [], tiles: it.tiles ? shuffle(it.tiles) : undefined }));
+                const w = it.w;
+                if (w && w.c.r.state === 'review') { w.c.r.due = Date.now(); save(); }
+            }
+            render();
+            if (it.type === 'tones') speak(it.w.h);
+            else if (it.s) speak(sentText(it.s));
+        }
+
+        function drillNext() {
+            drill.idx++;
+            drill.phase = 'q';
+            drill.res = null;
+            typed = '';
+            if (drill.idx >= drill.items.length) {
+                const k = dayKey();
+                const d = state.drillLog[k] || (state.drillLog[k] = { sessions: 0, xp: 0, ok: 0, bad: 0 });
+                d.sessions++;
+                d.xp += drill.xp;
+                d.ok += drill.ok;
+                d.bad += drill.bad;
+                state.xp += drill.xp;
+                drill.done = true;
+                save();
+            }
+            render();
+        }
+
+        function sentAnswerHTML(s, hiWord) {
+            return '<p class="prompt">' + s.toks.map(t => {
+                if (!isWordTok(t)) return esc(t);
+                const L = lookupAny(t);
+                const html = L ? colorHanzi(t, L.p) : esc(t);
+                return t === hiWord ? '<u>' + html + '</u>' : html;
+            }).join('') + '</p><p>' + s.words.map(t => colorPinyin((lookupAny(t) || {}).p || '')).join(' ') + '</p><p class="muted">' + esc(s.en) + '</p>';
+        }
+
+        function renderDrill() {
+            const today = state.drillLog[dayKey()] || {};
+            if (!drill) {
+                return '<p>12 exercises built from the words you know: building sentences, dictation, hearing tones, cloze and listening comprehension. ' +
+                    'Anything you miss comes back at the end of the round, and words you miss here get pulled back into your flashcards.</p>' +
+                    '<p><label><input type="checkbox" id="hard"' + (state.hard ? ' checked' : '') + '> Hard mode</label> ' +
+                    '<span class="muted">(dictation is typed, not tiles, and there are more decoy tiles)</span></p>' +
+                    '<p><button data-act="drill-start" style="font-size:1.2em;padding:0.5em 1.2em">Start round</button></p>' +
+                    '<p class="muted">Today: ' + (today.sessions || 0) + ' rounds · ' + (today.xp || 0) + ' XP · total ' + state.xp + ' XP</p>';
+            }
+            if (drill.loading) return '<p class="muted">Building your round…</p>';
+            if (drill.done) {
+                const acc = drill.ok + drill.bad ? Math.round(100 * drill.ok / (drill.ok + drill.bad)) : 0;
+                return '<div class="card"><p class="prompt">Round done</p><p>' + acc + '% first-try-or-retry accuracy · +' + drill.xp + ' XP · ' +
+                    fmtGap(Date.now() - drill.start) + '</p>' +
+                    (acc >= 90 ? '<p class="ok">Too easy? Add more new words per day in Stats, so the drills have more to work with.</p>' : '') +
+                    '<p><button data-act="drill-start">Another round</button> <a href="#" data-act="read">Read a story →</a></p></div>';
+            }
+            const it = drill.items[drill.idx];
+            const total = drill.items.length;
+            let html = '<div class="progress"><div style="width:' + Math.round(100 * drill.idx / total) + '%"></div></div>' +
+                '<p class="muted">' + (drill.idx + 1) + '/' + total + ' · ✓ ' + drill.ok + ' · ✗ ' + drill.bad + ' · ' + drill.xp + ' XP' +
+                (it.retry ? ' · <span class="warn">retry</span>' : '') + (drill.starter ? ' · starter words (do some flashcards first)' : '') + '</p><div class="card">';
+            const audio = '<p class="big"><a href="#" data-act="drill-audio">🔊</a> <a href="#" data-act="drill-slow" style="font-size:0.4em">slower</a></p>';
+            const typeHint = 'pinyin with tone numbers (wo3 he1 cha2) or 汉字';
+            if (it.type === 'build') html += '<p class="muted">Translate into Chinese</p><p class="prompt">' + esc(it.s.en) + '</p>';
+            else if (it.type === 'dict') html += '<p class="muted">' + (it.input ? 'Dictation: type what you hear, as ' + typeHint : 'Build what you hear') + '</p>' + audio;
+            else if (it.type === 'type') html += '<p class="muted">Write this in Chinese, as ' + typeHint + '</p><p class="prompt">' + esc(it.s.en) + '</p>';
+            else if (it.type === 'cloze') html += '<p class="muted">Fill in the blank (pinyin with tones, or 汉字)</p><p class="prompt">' +
+                it.s.toks.map(t => t === it.t ? '＿'.repeat([...t].length) : esc(t)).join('') + '</p><p class="muted">' + esc(it.s.en) + '</p>';
+            else if (it.type === 'tones') html += '<p class="muted">Which tones? Listen, then choose.</p><p class="big">' + esc(it.w.h) + '</p>' + audio.replace('class="big"', '');
+            else if (it.type === 'listen') html += '<p class="muted">What does this mean? (no text, just listen)</p>' + audio;
+
+            if (drill.phase === 'q') {
+                if (it.tiles) {
+                    html += '<div class="built">' + it.built.map((j, k) => '<button data-act="untile" data-k="' + k + '">' + esc(it.tiles[j]) + '</button>').join('') + '</div>' +
+                        '<div class="tiles">' + it.tiles.map((t, j) => '<button data-act="tile" data-j="' + j + '"' + (it.built.includes(j) ? ' disabled' : '') + '>' + esc(t) + '</button>').join('') + '</div>' +
+                        '<p><button data-act="drill-check">Check <small class="muted">Enter</small></button></p>';
+                } else if (it.input) {
+                    html += '<form id="drill-in"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + typeHint + '" value="' + esc(typed) + '" style="width:100%;box-sizing:border-box"> ' +
+                        '<p><button type="submit">Check</button> <a href="#" data-act="drill-skip" class="muted">I don\'t know</a></p></form>';
+                } else if (it.type === 'tones') {
+                    html += '<div class="opts">' + it.opts.map((o, j) => '<button data-act="opt" data-j="' + j + '">' + (j + 1) + '. ' +
+                        it.sy.map((x, k) => '<span class="t' + o[k] + '">' + esc(numToMark(x.b + o[k])) + '</span>').join(' ') + '</button>').join('') + '</div>';
+                } else {
+                    html += '<div class="opts">' + it.opts.map((o, j) => '<button data-act="opt" data-j="' + j + '">' + (j + 1) + '. ' + esc(o) + '</button>').join('') + '</div>';
+                }
+            } else {
+                const r = drill.res;
+                html += r.ok ? '<p class="ok prompt">✓ Correct</p>' : '<p class="bad prompt">✗ ' + esc(r.msg || 'Not quite') + '</p>';
+                if (!r.ok && it.input && r.choice) html += '<p class="muted">You wrote: ' + esc(r.choice) + '</p>';
+                if (!r.ok && it.tiles) html += '<p class="muted">You built: ' + esc(it.built.map(j => it.tiles[j]).join(' ')) + '</p>';
+                if (it.type === 'tones') html += '<p class="prompt">' + colorHanzi(it.w.h, it.w.p) + ' ' + colorPinyin(it.w.p) + '</p><p>' + esc(it.w.m) + '</p>';
+                else html += sentAnswerHTML(it.s, it.t);
+                html += '<p><button data-act="drill-next" style="font-size:1.1em">Continue <small class="muted">Enter</small></button></p>';
+            }
+            return html + '</div>';
+        }
+
+        function planHTML() {
+            const t = todayLog();
+            const inp = inputToday();
+            const dl = state.drillLog[dayKey()] || {};
+            const rows = [
+                [queue.length === 0 && t.reviews > 0, 'Flashcards: clear today\'s queue'],
+                [(dl.sessions || 0) > 0, '<a href="#" data-act="drill">Drill</a>: one round'],
+                [(inp.stories || 0) > 0, '<a href="#" data-act="read">Read</a>: one story (re-reads count)'],
+                [(inp.min || 0) >= 20, '<a href="#" data-act="read">Listen/watch</a>: 20 min of real Chinese (' + (inp.min || 0) + ' logged)']
+            ];
+            return '<ul class="plan">' + rows.map(([d, txt]) => '<li>' + (d ? '✅' : '⬜') + ' ' + txt + '</li>').join('') + '</ul>';
+        }
+
+        // ---------- actions ----------
+
+        function reveal() {
+            if (!queue.length || phase !== 'front') return;
+            phase = 'back';
+            render();
+            speak(state.words[queue[0].i].h);
         }
 
         function grade(g) {
             if (!queue.length) return;
-            const i = queue[0];
+            const { i, k } = queue[0];
             const w = state.words[i];
-            const fresh = !w.seen;
-            w.seen = true;
-            schedule(w, g);
+            const c = w.c[k];
             const t = todayLog();
-            t.reviews = (t.reviews || 0) + 1;
-            if (fresh) t.new = (t.new || 0) + 1;
+            if (c.state === 'new') t.new++;
+            if (c.state === 'review') { t.rev++; if (g === 'again') t.lapse++; }
+            t.reviews++;
+            c.last = dayKey();
+            sched(c, g, true);
+            if (k === 'r' && c.state === 'review') {
+                ['s', 'l'].forEach(s => {
+                    if (w.c[s].state === 'locked') w.c[s] = Object.assign(newCard('review'), { it: 1, due: Date.now() + DAY });
+                });
+            }
             save();
             queue.shift();
-            if (g === 'again') queue.splice(Math.min(2, queue.length), 0, i);
-            revealed = false;
+            if (c.state === 'learn' && c.due - Date.now() <= LEARN_AHEAD) queue.splice(Math.min(3, queue.length), 0, { i, k });
+            phase = 'front';
+            result = null;
+            typed = '';
+            presentId++;
             render();
         }
 
         function setView(next) {
+            stopPlay();
             view = next;
-            revealed = false;
+            phase = 'front';
+            result = null;
+            rd.sel = null;
+            if (next === 'read') readId = null;
+            if (next === 'drill' && drill && drill.done) drill = null;
             render();
+            if (next === 'read' || next === 'translate') whenDict(() => render());
+        }
+
+        function editNote(i) {
+            const w = state.words[i];
+            const v = prompt('Mnemonic or note for ' + w.h + ' (' + w.p + '):', w.note || '');
+            if (v === null) return;
+            w.note = v.trim();
+            save();
+            render();
+        }
+
+        function exportData() {
+            state.lastExport = Date.now();
+            save();
+            const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'chinese-backup-' + dayKey() + '.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            render();
+        }
+
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const s = JSON.parse(reader.result);
+                    if (!s || !Array.isArray(s.words)) throw new Error('bad file');
+                    if (!confirm('Replace your current deck with this backup (' + s.words.length + ' words)?')) return;
+                    localStorage.setItem(KEY, JSON.stringify(s));
+                    state = load();
+                    save();
+                    queue = [];
+                    sessionReady = false;
+                    render();
+                } catch (e) {
+                    alert('That file is not a valid backup.');
+                }
+            };
+            reader.readAsText(file);
         }
 
         app.addEventListener('click', e => {
@@ -324,38 +1906,107 @@
             if (!a) return;
             e.preventDefault();
             const act = a.dataset.act;
-            if (act === 'study' || act === 'dictionary' || act === 'stats') return setView(act);
+            const cur = queue.length ? state.words[queue[0].i] : null;
+            if (['study', 'dictionary', 'stats', 'read', 'translate', 'drill'].includes(act)) return setView(act);
+            // reader
+            if (act === 'open-story') { readId = a.dataset.id; rd.sel = null; rd.showEn = {}; stopPlay(); window.scrollTo(0, 0); return render(); }
+            if (act === 'read-list') { readId = null; rd.sel = null; stopPlay(); return render(); }
+            if (act === 'tok') { rd.sel = { n: Number(a.dataset.n), j: Number(a.dataset.j) }; render(); speak(curSents()[rd.sel.n].toks[rd.sel.j]); if (!DICT) whenDict(() => render()); return; }
+            if (act === 'unsel') { rd.sel = null; return render(); }
+            if (act === 'en') { rd.showEn[Number(a.dataset.n)] = true; return render(); }
+            if (act === 'sent') { stopPlay(); return speak(sentText(curSents()[Number(a.dataset.n)]), 0.8); }
+            if (act === 'toggle-py') { rd.py = !rd.py; return render(); }
+            if (act === 'toggle-en') { rd.en = !rd.en; return render(); }
+            if (act === 'playall') { if (rd.playing >= 0) { stopPlay(); return render(); } return playAll(); }
+            if (act === 'prio' || act === 'addtok') {
+                const s = curSents()[rd.sel.n];
+                const t = s.toks[rd.sel.j];
+                if (act === 'prio') { deckWord(t).prio = Date.now(); sessionReady = false; save(); }
+                else { const L = lookupAny(t); addToDeck(t, L.p, L.m, sentText(s), s.en || ''); }
+                return render();
+            }
+            if (act === 'finish' && readId) {
+                const st = STORIES.find(x => x.id === readId);
+                state.reads[st.id] = (state.reads[st.id] || 0) + 1;
+                const inp = inputToday();
+                inp.stories++;
+                inp.min += Math.max(2, Math.round(st.s.reduce((n, x) => n + x[0].replace(/\s/g, '').length, 0) / 25));
+                save();
+                readId = null;
+                rd.sel = null;
+                stopPlay();
+                return render();
+            }
+            // dictionary
+            if (act === 'dict-add') {
+                const e = (DICT.get(a.dataset.h) || []).find(x => x.p === a.dataset.p);
+                if (e) addToDeck(e.h, e.p, e.d.split('; ').slice(0, 3).join('; '));
+                return render();
+            }
+            if (act === 'dict-chars') { dictOpen = dictOpen === a.dataset.h ? '' : a.dataset.h; return render(); }
+            // translator
+            if (act === 'do-translate') return doTranslate();
+            if (act === 'add-all') {
+                tr.sents.forEach(s => s.toks.forEach(t => {
+                    if (!isWordTok(t) || deckWord(t)) return;
+                    const L = lookupAny(t);
+                    if (L && !L.name) addToDeck(t, L.p, L.m, sentText(s), s.en || '');
+                }));
+                return render();
+            }
+            // drill
+            if (act === 'drill-start') return startDrill();
+            if (drill && drill.items && !drill.done) {
+                const it = drill.items[drill.idx];
+                if (act === 'drill-audio') return drillAudio(it);
+                if (act === 'drill-slow') return drillAudio(it, true);
+                if (act === 'tile' && drill.phase === 'q') { it.built.push(Number(a.dataset.j)); speak(it.tiles[Number(a.dataset.j)]); return render(); }
+                if (act === 'untile' && drill.phase === 'q') { it.built.splice(Number(a.dataset.k), 1); return render(); }
+                if (act === 'drill-check' && drill.phase === 'q') return drillCheck();
+                if (act === 'opt' && drill.phase === 'q') return drillCheck(Number(a.dataset.j));
+                if (act === 'drill-skip' && drill.phase === 'q') return drillCheck('');
+                if (act === 'drill-next') return drillNext();
+            }
+            if (act === 'theme') {
+                const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+                document.documentElement.dataset.theme = next;
+                localStorage.setItem(THEME, next);
+                return render();
+            }
             if (act === 'lock') {
                 sessionStorage.removeItem(AUTH);
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                 location.replace('/hi/');
                 return;
             }
-            if (act === 'speak' && queue.length) return speak(state.words[queue[0]].h);
+            if (act === 'speak' && cur) return speak(cur.h);
+            if (act === 'speak-slow' && cur) return speak(cur.h, 0.55);
+            if (act === 'speak-text') return speak(a.dataset.t);
             if (act === 'speak-word') return speak(state.words[Number(a.dataset.i)].h);
-            if (act === 'reveal') {
-                revealed = true;
-                render();
-                if (queue.length) speak(state.words[queue[0]].h);
-                return;
-            }
+            if (act === 'write' && cur) return runWriter(cur.h, 'quiz');
+            if (act === 'strokes' && cur) return runWriter(cur.h, 'animate');
+            if (act === 'note') return editNote(Number(a.dataset.i));
+            if (act === 'reveal') return reveal();
             if (act === 'grade') return grade(a.dataset.g);
             if (act === 'extra') {
-                queue = buildQueue(true);
-                revealed = false;
+                queue = buildQueue(5);
+                sessionReady = true;
+                phase = 'front';
                 return render();
             }
+            if (act === 'export') return exportData();
+            if (act === 'import-pick') return document.getElementById('import').click();
             if (act === 'delete') {
                 const i = Number(a.dataset.i);
                 if (!confirm('Delete ' + state.words[i].h + '?')) return;
+                if (SEED.some(s => s.h === state.words[i].h)) state.removed.push(state.words[i].h);
                 state.words.splice(i, 1);
-                queue = queue.filter(n => n !== i).map(n => n > i ? n - 1 : n);
-                sessionReady = false;
+                queue = queue.filter(q => q.i !== i).map(q => q.i > i ? { i: q.i - 1, k: q.k } : q);
                 save();
                 return render();
             }
             if (act === 'reset') {
-                if (!confirm('Reset all words and progress?')) return;
+                if (!confirm('Reset all words and progress? Export a backup first if you might want it back.')) return;
                 localStorage.removeItem(KEY);
                 state = load();
                 queue = [];
@@ -366,20 +2017,37 @@
             }
         });
 
+        app.addEventListener('change', e => {
+            if (e.target.id === 'import' && e.target.files[0]) importData(e.target.files[0]);
+            if (e.target.id === 'hard') { state.hard = e.target.checked; save(); }
+        });
+
         app.addEventListener('submit', e => {
             const f = e.target;
             e.preventDefault();
+            if (f.id === 'drill-in') {
+                if (drill && drill.phase === 'q') drillCheck(f.querySelector('#ans').value);
+                return;
+            }
+            if (f.id === 'inlog') {
+                const n = Math.max(0, Math.min(600, Math.round(Number(f.min.value) || 0)));
+                if (n) { inputToday().min += n; save(); }
+                return render();
+            }
+            if (f.id === 'say') {
+                typed = f.querySelector('#ans').value;
+                if (!typed.trim()) return reveal();
+                result = checkAnswer(typed, state.words[queue[0].i]);
+                reveal();
+                return;
+            }
             if (f.id === 'add') {
                 const h = f.h.value.trim();
                 const p = f.p.value.trim();
                 const m = f.m.value.trim();
                 if (!h || !p || !m) return;
-                state.words.push({
-                    h, p, m,
-                    ex: f.ex.value.trim(),
-                    ee: f.ee.value.trim(),
-                    seen: false, rep: 0, ef: 2.5, it: 0, due: 0, lapses: 0
-                });
+                const pinyin = /[0-5]/.test(p) ? syllables(p).map(x => x.sep ? x.s : numToMark(x.s)).join('') : p;
+                state.words.push(newWord({ h, p: pinyin, m, ex: f.ex.value.trim(), ee: f.ee.value.trim(), note: f.note.value.trim() }));
                 search = '';
                 sessionReady = false;
                 save();
@@ -387,7 +2055,7 @@
                 return;
             }
             if (f.id === 'limits') {
-                state.dailyGoal = Math.max(1, Math.min(100, Number(f.goal.value) || 10));
+                state.dailyGoal = Math.max(1, Math.min(200, Number(f.goal.value) || 20));
                 state.dailyNew = Math.max(0, Math.min(50, Number(f.fresh.value) || 0));
                 sessionReady = false;
                 save();
@@ -395,29 +2063,74 @@
             }
         });
 
+        // "hao3" -> "hǎo": the mark goes on a/e, on the o of "ou", otherwise on the last vowel
+        function numToMark(s) {
+            const m = /^(.*?)([1-5])$/.exec(s);
+            if (!m) return s;
+            let syl = m[1].replace(/v/g, 'ü').replace(/V/g, 'Ü');
+            const tone = Number(m[2]);
+            if (tone === 5) return syl;
+            const table = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' };
+            const lower = syl.toLowerCase();
+            let idx = lower.search(/[ae]/);
+            if (idx < 0) idx = lower.indexOf('ou');
+            if (idx < 0) { for (let j = lower.length - 1; j >= 0; j--) if (table[lower[j]]) { idx = j; break; } }
+            if (idx < 0) return syl;
+            const ch = lower[idx];
+            let rep = table[ch][tone - 1];
+            if (syl[idx] !== ch) rep = rep.toUpperCase();
+            return syl.slice(0, idx) + rep + syl.slice(idx + 1);
+        }
+
         app.addEventListener('input', e => {
+            if (e.target.id === 'ans') { typed = e.target.value; return; }
+            if (e.target.id === 'trtext') { tr.text = e.target.value; return; }
             if (e.target.id !== 'search') return;
             search = e.target.value;
             const list = document.getElementById('list');
-            if (list) {
-                list.innerHTML = wordRows();
-                const box = document.getElementById('search');
-                box.focus();
-                box.setSelectionRange(search.length, search.length);
+            if (list) list.innerHTML = wordRows();
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(updateDictResults, 150);
+            if (!DICT) loadDict().then(updateDictResults, updateDictResults);
+        });
+
+        let searchTimer = null;
+        function updateDictResults() {
+            const box = document.getElementById('dres');
+            if (box && view === 'dictionary') box.innerHTML = dictResultsHTML();
+        }
+
+        app.addEventListener('keydown', e => {
+            if (e.target.id === 'trtext' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                tr.text = e.target.value;
+                doTranslate();
             }
         });
 
         document.addEventListener('keydown', e => {
-            if (view !== 'study' || sessionStorage.getItem(AUTH) !== '1') return;
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-            if (e.code === 'Space' && queue.length && !revealed) {
-                e.preventDefault();
-                revealed = true;
-                render();
-                speak(state.words[queue[0]].h);
+            if (sessionStorage.getItem(AUTH) !== '1' || e.metaKey || e.ctrlKey || e.altKey) return;
+            if (view === 'drill' && drill && drill.items && !drill.done) {
+                const it = drill.items[drill.idx];
+                if (drill.phase === 'fb' && e.key === 'Enter') { e.preventDefault(); return drillNext(); }
+                if (e.target.tagName === 'INPUT') return;
+                if (drill.phase === 'q' && it.tiles && e.key === 'Enter') { e.preventDefault(); return drillCheck(); }
+                if (drill.phase === 'q' && it.tiles && e.key === 'Backspace' && it.built.length) { e.preventDefault(); it.built.pop(); return render(); }
+                if (drill.phase === 'q' && it.opts && ['1', '2', '3', '4'].includes(e.key) && Number(e.key) <= it.opts.length) { e.preventDefault(); return drillCheck(Number(e.key) - 1); }
                 return;
             }
-            if (revealed && ['1', '2', '3', '4'].includes(e.key)) {
+            if (view !== 'study' || !queue.length) return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            const c = state.words[queue[0].i].c[queue[0].k];
+            if (c.state === 'new') {
+                if (e.code === 'Space' || e.key === 'Enter' || e.key === '3') { e.preventDefault(); grade('good'); }
+                return;
+            }
+            if (e.code === 'Space' && phase === 'front') {
+                e.preventDefault();
+                return reveal();
+            }
+            if (phase === 'back' && ['1', '2', '3', '4'].includes(e.key)) {
                 e.preventDefault();
                 grade(['again', 'hard', 'good', 'easy'][Number(e.key) - 1]);
             }
