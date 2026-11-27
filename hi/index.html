@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title></title>
+</head>
+
+<body>
+    <form id="gate">
+        <input name="pw" type="password" placeholder="password" autocomplete="current-password" required autofocus>
+        <button type="submit">enter</button>
+    </form>
+    <p id="msg"></p>
+    <script>
+        const SHA = 'c6eaf20a01893966ad8466d523a9acbe655af849b802fef67abfca1db04af1df';
+        const FNV = 'f32aeed4';
+        const AUTH = 'kapil-chinese-auth';
+
+        async function check(value) {
+            if (window.crypto && crypto.subtle) {
+                const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+                return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('') === SHA;
+            }
+            let h = 2166136261 >>> 0;
+            for (let i = 0; i < value.length; i++) {
+                h ^= value.charCodeAt(i);
+                h = Math.imul(h, 16777619) >>> 0;
+            }
+            return (h >>> 0).toString(16) === FNV;
+        }
+
+        document.getElementById('gate').addEventListener('submit', async e => {
+            e.preventDefault();
+            const f = e.target;
+            if (await check(f.pw.value)) {
+                sessionStorage.setItem(AUTH, '1');
+                location.replace('/kapil/');
+            } else {
+                document.getElementById('msg').textContent = 'wrong password';
+                f.pw.value = '';
+                f.pw.focus();
+            }
+        });
+
+        if (sessionStorage.getItem(AUTH) === '1') location.replace('/kapil/');
+    </script>
+</body>
+
+</html>
