@@ -9,43 +9,50 @@
 </head>
 
 <body>
-    <form id="gate">
-        <input name="pw" type="password" placeholder="password" autocomplete="current-password" required autofocus>
+    <form id="gate" hidden>
+        <input name="pw" type="password" inputmode="numeric" placeholder="password" autocomplete="current-password" required autofocus>
         <button type="submit">enter</button>
     </form>
     <p id="msg"></p>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        const SHA = 'c6eaf20a01893966ad8466d523a9acbe655af849b802fef67abfca1db04af1df';
-        const FNV = 'f32aeed4';
-        const AUTH = 'kapil-chinese-auth';
+        (function () {
+            var form = document.getElementById('gate');
+            var msg = document.getElementById('msg');
+            var client = window.supabase.createClient('https://xmmretdqchggevfunllo.supabase.co', 'sb_publishable_m4MEqs4wdOEk9a4YX81RYg_pWFiAeM0', {
+                auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true }
+            });
 
-        async function check(value) {
-            if (window.crypto && crypto.subtle) {
-                const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-                return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('') === SHA;
+            function show(text) {
+                form.hidden = false;
+                msg.textContent = text || '';
+                form.pw.value = '';
+                form.pw.focus();
             }
-            let h = 2166136261 >>> 0;
-            for (let i = 0; i < value.length; i++) {
-                h ^= value.charCodeAt(i);
-                h = Math.imul(h, 16777619) >>> 0;
-            }
-            return (h >>> 0).toString(16) === FNV;
-        }
 
-        document.getElementById('gate').addEventListener('submit', async e => {
-            e.preventDefault();
-            const f = e.target;
-            if (await check(f.pw.value)) {
-                sessionStorage.setItem(AUTH, '1');
-                location.replace('/kapil/');
-            } else {
-                document.getElementById('msg').textContent = 'wrong password';
-                f.pw.value = '';
-                f.pw.focus();
+            async function openApp() {
+                var res = await client.from('app_files').select('body').eq('name', 'app').single();
+                if (res.error || !res.data) { show('could not load'); return; }
+                document.open();
+                document.write(res.data.body);
+                document.close();
             }
-        });
 
-        if (sessionStorage.getItem(AUTH) === '1') location.replace('/kapil/');
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                msg.textContent = '…';
+                var res = await client.auth.signInWithPassword({ email: 'hi@kapilcdave.github.io', password: 'hi:' + form.pw.value + ':kapilcdave' });
+                if (res.error) {
+                    show(res.error.status === 429 ? 'too many tries, wait a few minutes' : 'wrong password');
+                    return;
+                }
+                openApp();
+            });
+
+            client.auth.getSession().then(function (res) {
+                if (res.data && res.data.session) openApp(); else show();
+            }, function () { show(); });
+        })();
     </script>
 </body>
 
