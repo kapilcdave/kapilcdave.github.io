@@ -40,8 +40,6 @@
     <script>
         const KEY = 'kapil-chinese-v1';
         const AUTH = 'kapil-chinese-auth';
-        const SHA = 'c6eaf20a01893966ad8466d523a9acbe655af849b802fef67abfca1db04af1df';
-        const FNV = 'f32aeed4';
         const DAY = 86400000;
 
         const SEED = [
@@ -102,6 +100,7 @@
         ];
 
         const app = document.getElementById('app');
+        if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
         let state = load();
         let view = 'study';
         let queue = [];
@@ -196,41 +195,39 @@
             w.due = Date.now() + w.it * DAY;
         }
 
+        function pickVoice() {
+            const voices = window.speechSynthesis.getVoices();
+            const mandarin = voices.filter(v => /^zh[-_]CN$/i.test(v.lang) || /^zh[-_]Hans/i.test(v.lang));
+            const pool = mandarin.length ? mandarin : voices.filter(v => /^zh/i.test(v.lang));
+            const score = v => {
+                const n = v.name || '';
+                let s = 0;
+                if (/neural|natural|premium|enhanced/i.test(n)) s += 8;
+                if (/xiaoxiao|yaoyao|huihui|ting[- ]?ting|meijia|female|女/i.test(n)) s += 6;
+                if (/kangkang|yunxi|yunyang|male|男/i.test(n)) s -= 6;
+                if (/google/i.test(n)) s += 3;
+                if (v.localService) s += 1;
+                if (v.default) s += 1;
+                return s;
+            };
+            return pool.slice().sort((a, b) => score(b) - score(a))[0];
+        }
+
         function speak(text) {
             if (!('speechSynthesis' in window)) return;
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'zh-CN';
             u.rate = 0.85;
-            const voices = window.speechSynthesis.getVoices();
-            const voice = voices.find(v => /^zh[-_]CN$/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+            u.pitch = 1.05;
+            const voice = pickVoice();
             if (voice) u.voice = voice;
             window.speechSynthesis.speak(u);
-        }
-
-        async function checkPassword(value) {
-            if (window.crypto && crypto.subtle) {
-                const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-                return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('') === SHA;
-            }
-            let h = 2166136261 >>> 0;
-            for (let i = 0; i < value.length; i++) {
-                h ^= value.charCodeAt(i);
-                h = Math.imul(h, 16777619) >>> 0;
-            }
-            return (h >>> 0).toString(16) === FNV;
         }
 
         function nav() {
             return '<p><a href="#" data-act="study">Study</a> | <a href="#" data-act="dictionary">Dictionary</a> | ' +
                 '<a href="#" data-act="stats">Stats</a> | <a href="#" data-act="lock">Lock</a></p>';
-        }
-
-        function renderGate(message) {
-            app.innerHTML = '<h1>Kapil\'s Chinese Journey</h1>' +
-                '<form id="gate"><input name="pw" type="password" placeholder="Password" ' +
-                'autocomplete="current-password" required autofocus> <button type="submit">Enter</button></form>' +
-                '<p class="muted" id="gate-msg">' + esc(message || '') + '</p>';
         }
 
         function renderStudy() {
@@ -294,10 +291,6 @@
         }
 
         function render() {
-            if (sessionStorage.getItem(AUTH) !== '1') {
-                renderGate();
-                return;
-            }
             app.innerHTML = nav() +
                 '<h1>Kapil\'s Chinese Journey</h1>' +
                 (view === 'dictionary' ? renderDictionary() : view === 'stats' ? renderStats() : renderStudy());
@@ -335,7 +328,7 @@
             if (act === 'lock') {
                 sessionStorage.removeItem(AUTH);
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-                renderGate();
+                location.replace('/hi/');
                 return;
             }
             if (act === 'speak' && queue.length) return speak(state.words[queue[0]].h);
@@ -373,21 +366,9 @@
             }
         });
 
-        app.addEventListener('submit', async e => {
+        app.addEventListener('submit', e => {
             const f = e.target;
             e.preventDefault();
-            if (f.id === 'gate') {
-                if (await checkPassword(f.pw.value)) {
-                    sessionStorage.setItem(AUTH, '1');
-                    render();
-                } else {
-                    const msg = document.getElementById('gate-msg');
-                    if (msg) msg.textContent = 'Wrong password.';
-                    f.pw.value = '';
-                    f.pw.focus();
-                }
-                return;
-            }
             if (f.id === 'add') {
                 const h = f.h.value.trim();
                 const p = f.p.value.trim();
@@ -442,7 +423,8 @@
             }
         });
 
-        render();
+        if (sessionStorage.getItem(AUTH) === '1') render();
+        else location.replace('/hi/');
     </script>
 </body>
 
