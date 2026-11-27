@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Kapil's Chinese Journey</title>
+    <link rel="icon" href="../Untitled%20design.png">
+    <style>
+        body {
+            max-width: 42rem;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.5;
+        }
+
+        .big {
+            font-size: 2.5em;
+            margin: 0.3em 0;
+        }
+
+        .muted {
+            color: #666;
+        }
+
+        .word {
+            margin: 0.7em 0;
+        }
+
+        input {
+            font: inherit;
+            max-width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    <main id="app"></main>
+    <script>
+        const KEY = 'kapil-chinese-v1';
+        const AUTH = 'kapil-chinese-auth';
+        const SHA = 'c6eaf20a01893966ad8466d523a9acbe655af849b802fef67abfca1db04af1df';
+        const FNV = 'f32aeed4';
+        const DAY = 86400000;
+
+        const SEED = [
+            { h: '你好', p: 'nǐ hǎo', m: 'hello', ex: '你好，我是 Kapil。', ee: "Hello, I'm Kapil." },
+            { h: '谢谢', p: 'xièxie', m: 'thank you', ex: '谢谢你。', ee: 'Thank you.' },
+            { h: '再见', p: 'zài jiàn', m: 'goodbye', ex: '明天见。', ee: 'See you tomorrow.' },
+            { h: '请', p: 'qǐng', m: 'please', ex: '请坐。', ee: 'Please sit.' },
+            { h: '对不起', p: 'duìbuqǐ', m: 'sorry', ex: '对不起，我迟到了。', ee: "Sorry, I'm late." },
+            { h: '没关系', p: 'méi guānxi', m: "it's okay, no problem", ex: '没关系。', ee: 'It is okay.' },
+            { h: '我', p: 'wǒ', m: 'I, me', ex: '我叫 Kapil。', ee: "My name is Kapil." },
+            { h: '你', p: 'nǐ', m: 'you', ex: '你好吗？', ee: 'How are you?' },
+            { h: '他', p: 'tā', m: 'he, him', ex: '他是我的朋友。', ee: 'He is my friend.' },
+            { h: '她', p: 'tā', m: 'she, her', ex: '她在工作。', ee: 'She is working.' },
+            { h: '我们', p: 'wǒmen', m: 'we, us', ex: '我们去学校。', ee: 'We go to school.' },
+            { h: '什么', p: 'shénme', m: 'what', ex: '这是什么？', ee: 'What is this?' },
+            { h: '这', p: 'zhè', m: 'this', ex: '这是水。', ee: 'This is water.' },
+            { h: '那', p: 'nà', m: 'that', ex: '那是茶。', ee: 'That is tea.' },
+            { h: '是', p: 'shì', m: 'to be', ex: '我是学生。', ee: 'I am a student.' },
+            { h: '不是', p: 'bú shì', m: 'is not', ex: '他不是老师。', ee: 'He is not a teacher.' },
+            { h: '有', p: 'yǒu', m: 'to have', ex: '我有钱。', ee: 'I have money.' },
+            { h: '在', p: 'zài', m: 'at, in', ex: '我在学校。', ee: 'I am at school.' },
+            { h: '吗', p: 'ma', m: 'question particle', ex: '你去吗？', ee: 'Are you going?' },
+            { h: '的', p: 'de', m: 'possessive particle', ex: '我的朋友。', ee: 'My friend.' },
+            { h: '了', p: 'le', m: 'completed action particle', ex: '我吃了。', ee: "I've eaten." },
+            { h: '喜欢', p: 'xǐhuan', m: 'to like', ex: '我喜欢咖啡。', ee: 'I like coffee.' },
+            { h: '吃', p: 'chī', m: 'to eat', ex: '我吃饭。', ee: 'I eat a meal.' },
+            { h: '喝', p: 'hē', m: 'to drink', ex: '我喝水。', ee: 'I drink water.' },
+            { h: '水', p: 'shuǐ', m: 'water', ex: '我要水。', ee: 'I want water.' },
+            { h: '饭', p: 'fàn', m: 'meal, rice', ex: '饭很好吃。', ee: 'The meal is delicious.' },
+            { h: '茶', p: 'chá', m: 'tea', ex: '这是茶。', ee: 'This is tea.' },
+            { h: '咖啡', p: 'kāfēi', m: 'coffee', ex: '我要咖啡。', ee: 'I want coffee.' },
+            { h: '今天', p: 'jīntiān', m: 'today', ex: '今天很好。', ee: 'Today is good.' },
+            { h: '明天', p: 'míngtiān', m: 'tomorrow', ex: '明天见。', ee: 'See you tomorrow.' },
+            { h: '昨天', p: 'zuótiān', m: 'yesterday', ex: '昨天我工作了。', ee: 'I worked yesterday.' },
+            { h: '现在', p: 'xiànzài', m: 'now', ex: '现在几点？', ee: 'What time is it now?' },
+            { h: '早上', p: 'zǎoshang', m: 'morning', ex: '早上好。', ee: 'Good morning.' },
+            { h: '晚上', p: 'wǎnshang', m: 'evening', ex: '晚上见。', ee: 'See you tonight.' },
+            { h: '朋友', p: 'péngyou', m: 'friend', ex: '他是我的朋友。', ee: 'He is my friend.' },
+            { h: '老师', p: 'lǎoshī', m: 'teacher', ex: '老师好。', ee: 'Hello, teacher.' },
+            { h: '学生', p: 'xuésheng', m: 'student', ex: '我是学生。', ee: 'I am a student.' },
+            { h: '学校', p: 'xuéxiào', m: 'school', ex: '我的学校很大。', ee: 'My school is big.' },
+            { h: '工作', p: 'gōngzuò', m: 'work', ex: '我在工作。', ee: 'I am working.' },
+            { h: '中文', p: 'Zhōngwén', m: 'Chinese language', ex: '我学中文。', ee: 'I study Chinese.' },
+            { h: '学', p: 'xué', m: 'to study', ex: '我学中文。', ee: 'I study Chinese.' },
+            { h: '说', p: 'shuō', m: 'to speak', ex: '我会说中文。', ee: 'I can speak Chinese.' },
+            { h: '听', p: 'tīng', m: 'to listen', ex: '请听。', ee: 'Please listen.' },
+            { h: '看', p: 'kàn', m: 'to look, to read', ex: '我看书。', ee: 'I read books.' },
+            { h: '写', p: 'xiě', m: 'to write', ex: '我写字。', ee: 'I write characters.' },
+            { h: '好', p: 'hǎo', m: 'good', ex: '很好。', ee: 'Very good.' },
+            { h: '很', p: 'hěn', m: 'very', ex: '很好。', ee: 'Very good.' },
+            { h: '多少', p: 'duōshao', m: 'how much, how many', ex: '多少钱？', ee: 'How much?' },
+            { h: '钱', p: 'qián', m: 'money', ex: '我没有钱。', ee: "I don't have money." },
+            { h: '一个', p: 'yí gè', m: 'one, a', ex: '一个朋友。', ee: 'A friend.' },
+            { h: '不错', p: 'búcuò', m: 'not bad, pretty good', ex: '不错。', ee: 'Not bad.' },
+            { h: '太', p: 'tài', m: 'too, very', ex: '太好了。', ee: 'Great.' },
+            { h: '会', p: 'huì', m: 'can, know how to', ex: '我会说中文。', ee: 'I can speak Chinese.' },
+            { h: '要', p: 'yào', m: 'to want', ex: '我要水。', ee: 'I want water.' }
+        ];
+
+        const app = document.getElementById('app');
+        let state = load();
+        let view = 'study';
+        let queue = [];
+        let sessionReady = false;
+        let revealed = false;
+        let search = '';
+
+        function load() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(KEY));
+                if (saved && Array.isArray(saved.words)) return saved;
+            } catch (e) { }
+            return {
+                words: SEED.map(w => Object.assign({ seen: false, rep: 0, ef: 2.5, it: 0, due: 0, lapses: 0 }, w)),
+                log: {},
+                dailyNew: 5,
+                dailyGoal: 10
+            };
+        }
+
+        function save() {
+            localStorage.setItem(KEY, JSON.stringify(state));
+        }
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function dayKey(ts) {
+            const d = new Date(ts == null ? Date.now() : ts);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        function todayLog() {
+            const k = dayKey();
+            if (!state.log[k]) state.log[k] = { new: 0, reviews: 0 };
+            return state.log[k];
+        }
+
+        function streak() {
+            const d = new Date();
+            d.setHours(12, 0, 0, 0);
+            const t = todayLog();
+            if (!(t.reviews > 0)) d.setDate(d.getDate() - 1);
+            let n = 0;
+            while (state.log[dayKey(d)] && state.log[dayKey(d)].reviews > 0) {
+                n++;
+                d.setDate(d.getDate() - 1);
+            }
+            return n;
+        }
+
+        function dueWords() {
+            const now = Date.now();
+            return state.words.filter(w => w.seen && w.due <= now);
+        }
+
+        function buildQueue(all) {
+            const t = todayLog();
+            const now = Date.now();
+            const due = state.words.map((w, i) => ({ w, i }))
+                .filter(o => o.w.seen && o.w.due <= now)
+                .sort((a, b) => a.w.due - b.w.due)
+                .map(o => o.i);
+            const fresh = state.words.map((w, i) => ({ w, i })).filter(o => !o.w.seen);
+            const cap = all ? fresh.length : Math.max(0, (state.dailyNew || 5) - (t.new || 0));
+            return due.concat(fresh.slice(0, cap).map(o => o.i));
+        }
+
+        function schedule(w, g) {
+            if (g === 'again') {
+                w.it = 0;
+                w.rep = 0;
+                w.lapses = (w.lapses || 0) + 1;
+                w.due = Date.now() + 10 * 60 * 1000;
+                return;
+            }
+            if (g === 'hard') {
+                w.ef = Math.max(1.3, w.ef - 0.15);
+                w.rep = 0;
+                w.it = Math.max(1, Math.round((w.it || 1) * 1.2));
+            } else if (g === 'good') {
+                w.rep++;
+                w.it = w.rep === 1 ? 1 : w.rep === 2 ? 7 : Math.max(1, Math.round(w.it * w.ef));
+            } else {
+                w.ef = Math.max(1.3, Math.min(3.2, w.ef + 0.15));
+                w.rep++;
+                w.it = w.rep === 1 ? 4 : Math.max(1, Math.round((w.it || 3) * w.ef * 1.3));
+            }
+            w.due = Date.now() + w.it * DAY;
+        }
+
+        function speak(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'zh-CN';
+            u.rate = 0.85;
+            const voices = window.speechSynthesis.getVoices();
+            const voice = voices.find(v => /^zh[-_]CN$/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+            if (voice) u.voice = voice;
+            window.speechSynthesis.speak(u);
+        }
+
+        async function checkPassword(value) {
+            if (window.crypto && crypto.subtle) {
+                const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+                return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('') === SHA;
+            }
+            let h = 2166136261 >>> 0;
+            for (let i = 0; i < value.length; i++) {
+                h ^= value.charCodeAt(i);
+                h = Math.imul(h, 16777619) >>> 0;
+            }
+            return (h >>> 0).toString(16) === FNV;
+        }
+
+        function nav() {
+            return '<p><a href="#" data-act="study">Study</a> | <a href="#" data-act="dictionary">Dictionary</a> | ' +
+                '<a href="#" data-act="stats">Stats</a> | <a href="#" data-act="lock">Lock</a></p>';
+        }
+
+        function renderGate(message) {
+            app.innerHTML = '<h1>Kapil\'s Chinese Journey</h1>' +
+                '<form id="gate"><input name="pw" type="password" placeholder="Password" ' +
+                'autocomplete="current-password" required autofocus> <button type="submit">Enter</button></form>' +
+                '<p class="muted" id="gate-msg">' + esc(message || '') + '</p>';
+        }
+
+        function renderStudy() {
+            if (!sessionReady) {
+                queue = buildQueue(false);
+                sessionReady = true;
+            }
+            if (!queue.length) {
+                return '<p>Done for today. Come back tomorrow for your reviews.</p>' +
+                    '<p><a href="#" data-act="extra">Practice extra</a></p>';
+            }
+            const w = state.words[queue[0]];
+            const t = todayLog();
+            return '<p class="muted">Listen, recall, reveal, then grade. Hard words come back sooner.</p>' +
+                '<p>' + queue.length + ' left · today ' + (t.reviews || 0) + '/' + state.dailyGoal + ' · streak ' + streak() + ' days</p>' +
+                '<p class="big">' + esc(w.h) + '</p>' +
+                '<p><a href="#" data-act="speak">Listen</a></p>' +
+                (revealed
+                    ? '<p>' + esc(w.p) + ' — ' + esc(w.m) + '</p>' +
+                      '<p>' + esc(w.ex) + '</p><p class="muted">' + esc(w.ee) + '</p>' +
+                      '<p>Again <a href="#" data-act="grade" data-g="again">1</a> · ' +
+                      'Hard <a href="#" data-act="grade" data-g="hard">2</a> · ' +
+                      'Good <a href="#" data-act="grade" data-g="good">3</a> · ' +
+                      'Easy <a href="#" data-act="grade" data-g="easy">4</a></p>'
+                    : '<p><a href="#" data-act="reveal">Show meaning</a></p>');
+        }
+
+        function wordRows() {
+            const q = search.trim().toLowerCase();
+            return state.words.map((w, i) => ({ w, i }))
+                .filter(o => !q || (o.w.h + ' ' + o.w.p + ' ' + o.w.m).toLowerCase().includes(q))
+                .map(o => '<div class="word">' + esc(o.w.h) + ' — ' + esc(o.w.p) + ' — ' + esc(o.w.m) +
+                    (o.w.ex ? '<br><span class="muted">' + esc(o.w.ex) + ' · ' + esc(o.w.ee) + '</span>' : '') +
+                    ' · <a href="#" data-act="speak-word" data-i="' + o.i + '">listen</a>' +
+                    ' · <a href="#" data-act="delete" data-i="' + o.i + '">delete</a></div>').join('');
+        }
+
+        function renderDictionary() {
+            return '<form id="add">' +
+                '<input name="h" placeholder="中文" required> ' +
+                '<input name="p" placeholder="pinyin" required> ' +
+                '<input name="m" placeholder="meaning" required><br>' +
+                '<input name="ex" placeholder="example sentence"> ' +
+                '<input name="ee" placeholder="example translation"> ' +
+                '<button type="submit">Add</button></form>' +
+                '<p><input id="search" placeholder="Search" value="' + esc(search) + '"></p>' +
+                '<div id="list">' + wordRows() + '</div>' +
+                '<p class="muted">Your dictionary and review schedule are stored in this browser.</p>';
+        }
+
+        function renderStats() {
+            const t = todayLog();
+            const learned = state.words.filter(w => w.seen).length;
+            return '<p>Words ' + state.words.length + ' · learned ' + learned + ' · due ' + dueWords().length +
+                ' · streak ' + streak() + ' days</p>' +
+                '<p>Today: ' + (t.new || 0) + ' new, ' + (t.reviews || 0) + ' reviews, goal ' + state.dailyGoal + '</p>' +
+                '<form id="limits">Daily goal <input name="goal" type="number" min="1" max="100" value="' + esc(state.dailyGoal) + '"> ' +
+                'New words <input name="fresh" type="number" min="0" max="50" value="' + esc(state.dailyNew) + '"> ' +
+                '<button type="submit">Save</button></form>' +
+                '<p><a href="#" data-act="reset">Reset deck</a></p>';
+        }
+
+        function render() {
+            if (sessionStorage.getItem(AUTH) !== '1') {
+                renderGate();
+                return;
+            }
+            app.innerHTML = nav() +
+                '<h1>Kapil\'s Chinese Journey</h1>' +
+                (view === 'dictionary' ? renderDictionary() : view === 'stats' ? renderStats() : renderStudy());
+        }
+
+        function grade(g) {
+            if (!queue.length) return;
+            const i = queue[0];
+            const w = state.words[i];
+            const fresh = !w.seen;
+            w.seen = true;
+            schedule(w, g);
+            const t = todayLog();
+            t.reviews = (t.reviews || 0) + 1;
+            if (fresh) t.new = (t.new || 0) + 1;
+            save();
+            queue.shift();
+            if (g === 'again') queue.splice(Math.min(2, queue.length), 0, i);
+            revealed = false;
+            render();
+        }
+
+        function setView(next) {
+            view = next;
+            revealed = false;
+            render();
+        }
+
+        app.addEventListener('click', e => {
+            const a = e.target.closest('[data-act]');
+            if (!a) return;
+            e.preventDefault();
+            const act = a.dataset.act;
+            if (act === 'study' || act === 'dictionary' || act === 'stats') return setView(act);
+            if (act === 'lock') {
+                sessionStorage.removeItem(AUTH);
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                renderGate();
+                return;
+            }
+            if (act === 'speak' && queue.length) return speak(state.words[queue[0]].h);
+            if (act === 'speak-word') return speak(state.words[Number(a.dataset.i)].h);
+            if (act === 'reveal') {
+                revealed = true;
+                render();
+                if (queue.length) speak(state.words[queue[0]].h);
+                return;
+            }
+            if (act === 'grade') return grade(a.dataset.g);
+            if (act === 'extra') {
+                queue = buildQueue(true);
+                revealed = false;
+                return render();
+            }
+            if (act === 'delete') {
+                const i = Number(a.dataset.i);
+                if (!confirm('Delete ' + state.words[i].h + '?')) return;
+                state.words.splice(i, 1);
+                queue = queue.filter(n => n !== i).map(n => n > i ? n - 1 : n);
+                sessionReady = false;
+                save();
+                return render();
+            }
+            if (act === 'reset') {
+                if (!confirm('Reset all words and progress?')) return;
+                localStorage.removeItem(KEY);
+                state = load();
+                queue = [];
+                sessionReady = false;
+                view = 'study';
+                save();
+                return render();
+            }
+        });
+
+        app.addEventListener('submit', async e => {
+            const f = e.target;
+            e.preventDefault();
+            if (f.id === 'gate') {
+                if (await checkPassword(f.pw.value)) {
+                    sessionStorage.setItem(AUTH, '1');
+                    render();
+                } else {
+                    const msg = document.getElementById('gate-msg');
+                    if (msg) msg.textContent = 'Wrong password.';
+                    f.pw.value = '';
+                    f.pw.focus();
+                }
+                return;
+            }
+            if (f.id === 'add') {
+                const h = f.h.value.trim();
+                const p = f.p.value.trim();
+                const m = f.m.value.trim();
+                if (!h || !p || !m) return;
+                state.words.push({
+                    h, p, m,
+                    ex: f.ex.value.trim(),
+                    ee: f.ee.value.trim(),
+                    seen: false, rep: 0, ef: 2.5, it: 0, due: 0, lapses: 0
+                });
+                search = '';
+                sessionReady = false;
+                save();
+                render();
+                return;
+            }
+            if (f.id === 'limits') {
+                state.dailyGoal = Math.max(1, Math.min(100, Number(f.goal.value) || 10));
+                state.dailyNew = Math.max(0, Math.min(50, Number(f.fresh.value) || 0));
+                sessionReady = false;
+                save();
+                render();
+            }
+        });
+
+        app.addEventListener('input', e => {
+            if (e.target.id !== 'search') return;
+            search = e.target.value;
+            const list = document.getElementById('list');
+            if (list) {
+                list.innerHTML = wordRows();
+                const box = document.getElementById('search');
+                box.focus();
+                box.setSelectionRange(search.length, search.length);
+            }
+        });
+
+        document.addEventListener('keydown', e => {
+            if (view !== 'study' || sessionStorage.getItem(AUTH) !== '1') return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.code === 'Space' && queue.length && !revealed) {
+                e.preventDefault();
+                revealed = true;
+                render();
+                speak(state.words[queue[0]].h);
+                return;
+            }
+            if (revealed && ['1', '2', '3', '4'].includes(e.key)) {
+                e.preventDefault();
+                grade(['again', 'hard', 'good', 'easy'][Number(e.key) - 1]);
+            }
+        });
+
+        render();
+    </script>
+</body>
+
+</html>
