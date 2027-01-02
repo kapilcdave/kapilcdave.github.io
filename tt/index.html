@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Table tennis bot</title>
+<link rel="icon" href="../Untitled design.png">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#1a1a1a;--dim:#666;--line:#ddd;--up:#0a7a3d;--down:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--fg:#eee;--dim:#9a9a9a;--line:#333;--up:#4cc38a;--down:#ff8a80}}
+body{margin:0 auto;padding:16px;max-width:720px;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+h1{font-size:22px;margin:12px 0 2px}h2{font-size:17px;margin:28px 0 6px}a{color:inherit}
+p{margin:4px 0}.dim{color:var(--dim);font-size:14px}.big{font-size:34px;font-weight:650;margin-top:14px;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.row>div:first-child{min-width:0;overflow-wrap:anywhere}.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}#old{color:var(--down)}
+</style>
+</head>
+<body>
+<p class="dim"><a href="../index.html">Back to home</a></p>
+<h1>Table tennis bot</h1>
+<p id="mode" class="dim">Loading…</p>
+<p id="old" hidden></p>
+<div id="bank" class="big"></div>
+<p id="sum" class="dim"></p>
+<h2>Open bets</h2><div id="open"></div>
+<h2>Results by strategy</h2><div id="strats"></div>
+<h2>Finished bets</h2><div id="recent"></div>
+<h2>On now and starting soon</h2><div id="games"></div>
+<noscript>This page needs JavaScript to load the live results.</noscript>
+<script>
+const U='https://pektmzzfzxqdgyrbordq.supabase.co/rest/v1/tt_status?select=d&id=eq.1',K='sb_publishable_h3HgOzU_SBJeV_d8Lx1jAQ_ARQJMw22';
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const tm=(t,d)=>new Date(t*1000).toLocaleString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',...(d?{month:'short',day:'numeric'}:{})});
+const usd=x=>(x<0?'-':'')+'$'+Math.abs(x).toFixed(2),pl=x=>(x<0?'-$':'+$')+Math.abs(x).toFixed(2),cls=x=>x>0?'up':x<0?'down':'';
+function row(a,b,r,s,c){const d=el('div','row'),l=el('div'),q=el('div','r');l.append(el('div','',a),el('div','dim',b));q.append(el('div',c||'',r),el('div','dim',s));d.append(l,q);return d}
+function fill(id,L,none){$(id).replaceChildren(...(L.length?L:[el('p','dim',none)]))}
+const ct=n=>n+(n===1?' contract':' contracts');
+function show(d){
+  const old=Date.now()/1000-d.t;
+  $('mode').textContent=(d.mode==='paper'?'Practice mode, no real money. ':'Live. ')+'Updated '+tm(d.t)+' PST.';
+  $('old').hidden=old<600;$('old').textContent='The bot has not reported for '+Math.round(old/60)+' minutes.';
+  $('bank').textContent=usd(d.bank);
+  const S=Object.values(d.strats),n=S.reduce((a,s)=>a+s.n,0),w=S.reduce((a,s)=>a+s.won,0),p=d.bank-d.start;
+  $('sum').textContent=`Started with ${usd(d.start)} (${pl(p)}). ${w} of ${n} bets won. Watching ${d.watching} matches, ${d.live} on now.`;
+  fill('open',d.open.map(b=>row(b.pick,b.game+', '+tm(b.t),Math.round(b.px*100)+'¢',ct(b.n)+', '+usd(b.usd))),'No open bets right now.');
+  fill('strats',S.filter(s=>s.n||s.open).map(s=>row(s.name,`${s.won} of ${s.n} won`+(s.open?`, ${s.open} open`:''),pl(s.pnl),usd(s.staked)+' bet',cls(s.pnl))),'No finished bets yet.');
+  fill('recent',d.recent.map(b=>row(b.pick,b.game+', '+tm(b.t,1),b.won==null?'Void':(b.won?'Won ':'Lost ')+pl(b.pnl),ct(b.n)+' at '+Math.round(b.px*100)+'¢',cls(b.pnl))),'No finished bets yet.');
+  const now=Date.now()/1000;
+  fill('games',(d.games||[]).map(g=>{const f=g.p==null||g.p>=.5;return row(g.a+' v '+g.b,(g.t<now?'Started ':'Starts ')+tm(g.t)+(g.bet?', we have a bet':''),g.p==null?'':Math.round((f?g.p:1-g.p)*100)+'%',g.p==null?'no price':(f?g.a:g.b).split(' ')[0]+' to win')}),'No matches in the next 30 minutes.');
+}
+async function load(){
+  try{const r=await fetch(U,{headers:{apikey:K},cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!j.length)throw 0;show(j[0].d)}
+  catch(e){if(!$('bank').textContent)$('mode').textContent='Could not load the results. Trying again in a minute.'}
+}
+load();setInterval(()=>{if(!document.hidden)load()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script>
+</body>
+</html>
