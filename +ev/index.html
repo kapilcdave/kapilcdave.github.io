@@ -8,8 +8,8 @@
 </head>
 <body>
 <h1>+EV picks by Kapil</h1>
-<p>NBA and NFL. Pregame moneylines and a few props.</p>
-<p>Updated Sat Jan 2, 3:15 AM Pacific. Prices move, so check before betting. Skip it if the price is worse than "most to pay".</p>
+<p>NBA and NFL pregame moneylines and props on DraftKings, Polymarket US and Kalshi.</p>
+<p>Updated Sat Jan 2, 3:24 AM Pacific. Prices move, so check before betting. Skip it if the price is worse than "most to pay".</p>
 <h2>Moneylines</h2>
 <p>No moneyline is worth it right now.</p>
 <h2>Props</h2>
@@ -17,20 +17,6 @@
 <tr><th>Bet</th><th>Where</th><th>Price</th><th>Most to pay</th><th>Our chance</th><th>Edge</th><th>Game</th><th>Starts (Pacific)</th></tr>
 <tr><td>Josh Giddey under 7.5 assists</td><td>Kalshi</td><td>39¢</td><td>40¢</td><td>42%</td><td>+4.0%</td><td>NBA: Lakers at Bulls</td><td>Sat Jan 2, 5:00 PM</td></tr>
 </table></div>
-<h2>Kapil only</h2>
-<form id="pf"><label>PIN <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" size="8"></label> <button>Open</button> <span id="pm"></span></form>
-<div id="pv"></div>
-<script>
-(()=>{const U='https://pektmzzfzxqdgyrbordq.supabase.co',K='sb_publishable_h3HgOzU_SBJeV_d8Lx1jAQ_ARQJMw22',S='ev_session',$=i=>document.getElementById(i);
-const tok=async(g,b)=>{const r=await fetch(U+'/auth/v1/token?grant_type='+g,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)return null;const j=await r.json();try{localStorage.setItem(S,j.refresh_token)}catch(e){}return j.access_token};
-const am=o=>(o>0?'+':'')+o;
-async function show(t){const r=await fetch(U+'/rest/v1/ev_picks?select=updated,d&id=eq.1',{headers:{apikey:K,Authorization:'Bearer '+t}});const j=r.ok?await r.json():[];$('pf').hidden=true;const v=$('pv');v.replaceChildren();
-const p=x=>{const e=document.createElement('p');e.textContent=x;v.append(e)};if(!j.length)return p('Nothing here yet.');const now=Date.now(),L=j[0].d.picks.filter(x=>Date.parse(x.start)>now),f=x=>new Date(x).toLocaleString('en-US',{timeZone:'America/Los_Angeles',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-p('From PropProfessor, '+f(j[0].updated)+' Pacific. Checked once a day, so look at the price again before betting.');if(!L.some(x=>x.kind==='ml'))p('Moneylines: none are mispriced.');if(!L.length)return p('No picks left for today.');
-const T=document.createElement('table');const row=(c,h)=>{const r=T.insertRow();c.forEach(x=>{const e=document.createElement(h?'th':'td');e.textContent=x;r.append(e)})};row(['Bet','Where','Odds','Fair odds','Edge','Sources','Game','Starts (Pacific)'],1);L.forEach(x=>row([x.bet,x.book,am(x.odds),am(x.fair),'+'+x.ev+'%',x.n,x.lg+': '+x.match,f(x.start)]));v.append(T)}
-$('pf').onsubmit=async e=>{e.preventDefault();$('pm').textContent='...';const t=await tok('password',{email:'gex@kapilcdave.github.io',password:'gex:'+$('pin').value+':kapilcdave'}).catch(()=>null);$('pm').textContent=t?'':'Wrong PIN';if(t)show(t)};
-let s=null;try{s=localStorage.getItem(S)}catch(e){}if(s)tok('refresh_token',{refresh_token:s}).then(t=>t&&show(t)).catch(()=>{})})();
-</script>
 <p>Checked 33 games.</p>
 <h2>Record</h2>
 <p>Started January 2, 2027. Every pick gets logged and graded, including the losers.</p>
