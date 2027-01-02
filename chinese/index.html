@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Chinese — words</title>
+    <link rel="icon" href="../Untitled%20design.png">
+    <script>
+        (function () {
+            const t = localStorage.getItem('kapil-chinese-theme');
+            const dark = t ? t === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #fff;
+            --fg: #1a1a1a;
+            --muted: #666;
+            --line: #ddd;
+            --card: #f7f7f7;
+            --link: #0b57d0;
+            --btn: #f0f0f0;
+            --bad: #c62828;
+            --t1: #d32f2f;
+            --t2: #2e7d32;
+            --t3: #1565c0;
+            --t4: #7b1fa2;
+            --t5: #777;
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg: #111315;
+            --fg: #e6e6e6;
+            --muted: #9a9a9a;
+            --line: #33363a;
+            --card: #1b1e21;
+            --link: #8ab4f8;
+            --btn: #24282c;
+            --bad: #ff7b72;
+            --t1: #ff6b6b;
+            --t2: #5fd068;
+            --t3: #6cb6ff;
+            --t4: #d29bff;
+            --t5: #9a9a9a;
+        }
+
+        html { background: var(--bg); color: var(--fg); }
+
+        body {
+            max-width: 40rem;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            line-height: 1.5;
+            font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        }
+
+        a { color: var(--link); }
+
+        h1 { font-size: 1.3rem; margin: 0 0 1rem; }
+
+        h2 { font-size: 1.15rem; margin: 1.4rem 0 0.5rem; }
+
+        .nav { margin: 0 0 1.2rem; }
+
+        .nav a, .nav b { margin-right: 0.6rem; }
+
+        .muted { color: var(--muted); }
+
+        .bad { color: var(--bad); }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            margin: 1rem 0;
+        }
+
+        input, select, button, textarea {
+            font: inherit;
+            max-width: 100%;
+            color: var(--fg);
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 0.35em 0.5em;
+        }
+
+        button { background: var(--btn); cursor: pointer; }
+
+        .search { width: 100%; box-sizing: border-box; }
+
+        textarea {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 6em;
+            font-size: 1.1em;
+            padding: 0.5em;
+        }
+
+        .word {
+            display: flex;
+            align-items: baseline;
+            gap: 0.7rem;
+            padding: 0.45rem 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .word .hz {
+            font-size: 1.45em;
+            min-width: 3.5em;
+            white-space: nowrap;
+        }
+
+        .word .body { flex: 1; }
+
+        .word .en { color: var(--muted); }
+
+        .actions { white-space: nowrap; font-size: 0.9em; }
+
+        .t1 { color: var(--t1); }
+        .t2 { color: var(--t2); }
+        .t3 { color: var(--t3); }
+        .t4 { color: var(--t4); }
+        .t5 { color: var(--t5); }
+
+        .sent {
+            padding: 0.7rem 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .sent.cur { background: var(--card); }
+
+        .py { font-size: 1.05em; }
+
+        .hz-line { font-size: 1.5em; margin: 0.1em 0; }
+
+        .en-line { color: var(--muted); }
+
+        .tok { cursor: pointer; border-radius: 3px; }
+
+        .tok:hover { background: var(--btn); }
+
+        .gloss {
+            position: sticky;
+            bottom: 0.5rem;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 0.6rem 1rem;
+            margin-top: 1rem;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+        }
+
+        details { margin: 1.2rem 0; }
+
+        summary { cursor: pointer; color: var(--link); }
+
+        .list-item { padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
+    </style>
+</head>
+
+<body>
+    <main id="app"></main>
+    <script>
+        'use strict';
+
+        const KEY = 'kapil-chinese-v1';
+        const THEME = 'kapil-chinese-theme';
+
+        const SEED = [
+            { h: '你好', p: 'nǐ hǎo', m: 'hello', ex: '你好，我是 Kapil。', ee: "Hello, I'm Kapil." },
+            { h: '谢谢', p: 'xièxie', m: 'thank you', ex: '谢谢你。', ee: 'Thank you.' },
+            { h: '再见', p: 'zài jiàn', m: 'goodbye', ex: '再见，明天见。', ee: 'Goodbye, see you tomorrow.' },
+            { h: '请', p: 'qǐng', m: 'please', ex: '请坐。', ee: 'Please sit.' },
+            { h: '对不起', p: 'duìbuqǐ', m: 'sorry', ex: '对不起，我迟到了。', ee: "Sorry, I'm late." },
+            { h: '没关系', p: 'méi guānxi', m: "it's okay, no problem", ex: '没关系。', ee: 'It is okay.' },
+            { h: '我', p: 'wǒ', m: 'I, me', ex: '我叫 Kapil。', ee: "My name is Kapil." },
+            { h: '你', p: 'nǐ', m: 'you', ex: '你好吗？', ee: 'How are you?' },
+            { h: '他', p: 'tā', m: 'he, him', ex: '他是我的朋友。', ee: 'He is my friend.' },
+            { h: '她', p: 'tā', m: 'she, her', ex: '她在工作。', ee: 'She is working.' },
+            { h: '我们', p: 'wǒmen', m: 'we, us', ex: '我们去学校。', ee: 'We go to school.' },
+            { h: '什么', p: 'shénme', m: 'what', ex: '这是什么？', ee: 'What is this?' },
+            { h: '这', p: 'zhè', m: 'this', ex: '这是水。', ee: 'This is water.' },
+            { h: '那', p: 'nà', m: 'that', ex: '那是茶。', ee: 'That is tea.' },
+            { h: '是', p: 'shì', m: 'to be', ex: '我是学生。', ee: 'I am a student.' },
+            { h: '不是', p: 'bú shì', m: 'is not', ex: '他不是老师。', ee: 'He is not a teacher.' },
+            { h: '有', p: 'yǒu', m: 'to have', ex: '我有钱。', ee: 'I have money.' },
+            { h: '在', p: 'zài', m: 'at, in', ex: '我在学校。', ee: 'I am at school.' },
+            { h: '吗', p: 'ma', m: 'question particle', ex: '你去吗？', ee: 'Are you going?' },
+            { h: '的', p: 'de', m: 'possessive particle', ex: '我的朋友。', ee: 'My friend.' },
+            { h: '了', p: 'le', m: 'completed action particle', ex: '我吃了。', ee: "I've eaten." },
+            { h: '喜欢', p: 'xǐhuan', m: 'to like', ex: '我喜欢咖啡。', ee: 'I like coffee.' },
+            { h: '吃', p: 'chī', m: 'to eat', ex: '我吃饭。', ee: 'I eat a meal.' },
+            { h: '喝', p: 'hē', m: 'to drink', ex: '我喝水。', ee: 'I drink water.' },
+            { h: '水', p: 'shuǐ', m: 'water', ex: '我要水。', ee: 'I want water.' },
+            { h: '饭', p: 'fàn', m: 'meal, rice', ex: '饭很好吃。', ee: 'The meal is delicious.' },
+            { h: '茶', p: 'chá', m: 'tea', ex: '这是茶。', ee: 'This is tea.' },
+            { h: '咖啡', p: 'kāfēi', m: 'coffee', ex: '我要咖啡。', ee: 'I want coffee.' },
+            { h: '今天', p: 'jīntiān', m: 'today', ex: '今天很好。', ee: 'Today is good.' },
+            { h: '明天', p: 'míngtiān', m: 'tomorrow', ex: '明天见。', ee: 'See you tomorrow.' },
+            { h: '昨天', p: 'zuótiān', m: 'yesterday', ex: '昨天我工作了。', ee: 'I worked yesterday.' },
+            { h: '现在', p: 'xiànzài', m: 'now', ex: '现在几点？', ee: 'What time is it now?' },
+            { h: '早上', p: 'zǎoshang', m: 'morning', ex: '早上好。', ee: 'Good morning.' },
+            { h: '晚上', p: 'wǎnshang', m: 'evening', ex: '晚上见。', ee: 'See you tonight.' },
+            { h: '朋友', p: 'péngyou', m: 'friend', ex: '他是我的朋友。', ee: 'He is my friend.' },
+            { h: '老师', p: 'lǎoshī', m: 'teacher', ex: '老师好。', ee: 'Hello, teacher.' },
+            { h: '学生', p: 'xuésheng', m: 'student', ex: '我是学生。', ee: 'I am a student.' },
+            { h: '学校', p: 'xuéxiào', m: 'school', ex: '我的学校很大。', ee: 'My school is big.' },
+            { h: '工作', p: 'gōngzuò', m: 'work', ex: '我在工作。', ee: 'I am working.' },
+            { h: '中文', p: 'Zhōngwén', m: 'Chinese language', ex: '我学中文。', ee: 'I study Chinese.' },
+            { h: '学', p: 'xué', m: 'to study', ex: '我学中文。', ee: 'I study Chinese.' },
+            { h: '说', p: 'shuō', m: 'to speak', ex: '我会说中文。', ee: 'I can speak Chinese.' },
+            { h: '听', p: 'tīng', m: 'to listen', ex: '请听。', ee: 'Please listen.' },
+            { h: '看', p: 'kàn', m: 'to look, to read', ex: '我看书。', ee: 'I read books.' },
+            { h: '写', p: 'xiě', m: 'to write', ex: '我写字。', ee: 'I write characters.' },
+            { h: '好', p: 'hǎo', m: 'good', ex: '很好。', ee: 'Very good.' },
+            { h: '很', p: 'hěn', m: 'very', ex: '很好。', ee: 'Very good.' },
+            { h: '多少', p: 'duōshao', m: 'how much, how many', ex: '多少钱？', ee: 'How much?' },
+            { h: '钱', p: 'qián', m: 'money', ex: '我没有钱。', ee: "I don't have money." },
+            { h: '一个', p: 'yí gè', m: 'one, a', ex: '一个朋友。', ee: 'A friend.' },
+            { h: '不错', p: 'búcuò', m: 'not bad, pretty good', ex: '不错。', ee: 'Not bad.' },
+            { h: '太', p: 'tài', m: 'too, very', ex: '太好了。', ee: 'Great.' },
+            { h: '会', p: 'huì', m: 'can, know how to', ex: '我会说中文。', ee: 'I can speak Chinese.' },
+            { h: '要', p: 'yào', m: 'to want', ex: '我要水。', ee: 'I want water.' },
+            // HSK 1 — the rest of the beginner list, roughly in a useful order
+            { h: '不', p: 'bù', m: 'not, no', ex: '我不喝咖啡。', ee: "I don't drink coffee." },
+            { h: '叫', p: 'jiào', m: 'to be called', ex: '你叫什么名字？', ee: "What's your name?" },
+            { h: '名字', p: 'míngzi', m: 'name', ex: '你的名字是什么？', ee: 'What is your name?' },
+            { h: '认识', p: 'rènshi', m: 'to know (a person), to meet', ex: '我认识他。', ee: 'I know him.' },
+            { h: '高兴', p: 'gāoxìng', m: 'happy, glad', ex: '认识你很高兴。', ee: 'Nice to meet you.' },
+            { h: '不客气', p: 'bú kèqi', m: "you're welcome", ex: '谢谢！不客气。', ee: "Thanks! You're welcome." },
+            { h: '呢', p: 'ne', m: 'and you? (question particle)', ex: '我很好，你呢？', ee: "I'm good, and you?" },
+            { h: '人', p: 'rén', m: 'person', ex: '他是中国人。', ee: 'He is Chinese.' },
+            { h: '中国', p: 'Zhōngguó', m: 'China', ex: '我想去中国。', ee: 'I want to go to China.' },
+            { h: '汉语', p: 'Hànyǔ', m: 'Chinese (Mandarin) language', ex: '我会说汉语。', ee: 'I can speak Chinese.' },
+            { h: '哪', p: 'nǎ', m: 'which', ex: '你是哪国人？', ee: 'Which country are you from?' },
+            { h: '哪儿', p: 'nǎr', m: 'where', ex: '你去哪儿？', ee: 'Where are you going?' },
+            { h: '谁', p: 'shéi', m: 'who', ex: '他是谁？', ee: 'Who is he?' },
+            { h: '怎么', p: 'zěnme', m: 'how', ex: '这个字怎么读？', ee: 'How do you read this character?' },
+            { h: '怎么样', p: 'zěnmeyàng', m: 'how is it? how about', ex: '这个菜怎么样？', ee: 'How is this dish?' },
+            { h: '几', p: 'jǐ', m: 'how many (small number)', ex: '你几岁？', ee: 'How old are you?' },
+            { h: '一', p: 'yī', m: 'one', ex: '一，二，三！', ee: 'One, two, three!' },
+            { h: '二', p: 'èr', m: 'two', ex: '今天是二号。', ee: 'Today is the 2nd.' },
+            { h: '三', p: 'sān', m: 'three', ex: '我有三个苹果。', ee: 'I have three apples.' },
+            { h: '四', p: 'sì', m: 'four', ex: '我四点回家。', ee: 'I go home at four.' },
+            { h: '五', p: 'wǔ', m: 'five', ex: '这个五块钱。', ee: 'This is five yuan.' },
+            { h: '六', p: 'liù', m: 'six', ex: '我六点吃饭。', ee: 'I eat at six.' },
+            { h: '七', p: 'qī', m: 'seven', ex: '我七点去学校。', ee: 'I go to school at seven.' },
+            { h: '八', p: 'bā', m: 'eight', ex: '我有八本书。', ee: 'I have eight books.' },
+            { h: '九', p: 'jiǔ', m: 'nine', ex: '现在九点。', ee: "It's nine o'clock now." },
+            { h: '十', p: 'shí', m: 'ten', ex: '我十点睡觉。', ee: 'I go to bed at ten.' },
+            { h: '零', p: 'líng', m: 'zero', ex: '二零二六年。', ee: 'The year 2026.' },
+            { h: '个', p: 'gè', m: 'general measure word', ex: '我有三个朋友。', ee: 'I have three friends.' },
+            { h: '岁', p: 'suì', m: 'years old', ex: '我二十岁。', ee: "I'm twenty." },
+            { h: '点', p: 'diǎn', m: "o'clock", ex: '现在三点。', ee: "It's three o'clock." },
+            { h: '分钟', p: 'fēnzhōng', m: 'minute', ex: '请等五分钟。', ee: 'Please wait five minutes.' },
+            { h: '年', p: 'nián', m: 'year', ex: '我学了一年中文。', ee: "I've studied Chinese for a year." },
+            { h: '月', p: 'yuè', m: 'month', ex: '我十月去中国。', ee: "I'm going to China in October." },
+            { h: '号', p: 'hào', m: 'day of the month, number', ex: '今天几号？', ee: "What's the date today?" },
+            { h: '日', p: 'rì', m: 'day, sun', ex: '十月一日。', ee: 'October 1st.' },
+            { h: '星期', p: 'xīngqī', m: 'week', ex: '今天星期几？', ee: 'What day of the week is it?' },
+            { h: '上午', p: 'shàngwǔ', m: 'morning (before noon)', ex: '我上午工作。', ee: 'I work in the morning.' },
+            { h: '中午', p: 'zhōngwǔ', m: 'noon', ex: '我们中午吃饭。', ee: 'We eat at noon.' },
+            { h: '下午', p: 'xiàwǔ', m: 'afternoon', ex: '下午见。', ee: 'See you this afternoon.' },
+            { h: '时候', p: 'shíhou', m: 'time, moment', ex: '你什么时候来？', ee: 'When are you coming?' },
+            { h: '爸爸', p: 'bàba', m: 'dad', ex: '我爸爸是医生。', ee: 'My dad is a doctor.' },
+            { h: '妈妈', p: 'māma', m: 'mom', ex: '妈妈在工作。', ee: 'Mom is working.' },
+            { h: '儿子', p: 'érzi', m: 'son', ex: '她儿子五岁。', ee: 'Her son is five.' },
+            { h: '女儿', p: "nǚ'ér", m: 'daughter', ex: '他的女儿很漂亮。', ee: 'His daughter is pretty.' },
+            { h: '家', p: 'jiā', m: 'home, family', ex: '我在家。', ee: "I'm at home." },
+            { h: '同学', p: 'tóngxué', m: 'classmate', ex: '他是我的同学。', ee: "He's my classmate." },
+            { h: '先生', p: 'xiānsheng', m: 'Mr., sir', ex: '王先生是老师。', ee: 'Mr. Wang is a teacher.' },
+            { h: '小姐', p: 'xiǎojiě', m: 'Miss, young lady', ex: '李小姐在工作。', ee: 'Miss Li is working.' },
+            { h: '医生', p: 'yīshēng', m: 'doctor', ex: '她是医生。', ee: "She's a doctor." },
+            { h: '去', p: 'qù', m: 'to go', ex: '我去商店。', ee: "I'm going to the store." },
+            { h: '来', p: 'lái', m: 'to come', ex: '你来我家吧。', ee: 'Come over to my place.' },
+            { h: '回', p: 'huí', m: 'to return', ex: '我回家。', ee: "I'm going home." },
+            { h: '想', p: 'xiǎng', m: 'to want, to think', ex: '我想喝茶。', ee: "I'd like to drink tea." },
+            { h: '买', p: 'mǎi', m: 'to buy', ex: '我想买苹果。', ee: 'I want to buy apples.' },
+            { h: '做', p: 'zuò', m: 'to do, to make', ex: '你在做什么？', ee: 'What are you doing?' },
+            { h: '坐', p: 'zuò', m: 'to sit, to ride', ex: '请坐这儿。', ee: 'Please sit here.' },
+            { h: '住', p: 'zhù', m: 'to live (somewhere)', ex: '你住在哪儿？', ee: 'Where do you live?' },
+            { h: '能', p: 'néng', m: 'can, be able to', ex: '我能坐这儿吗？', ee: 'Can I sit here?' },
+            { h: '没', p: 'méi', m: "not (past), don't have", ex: '我没去学校。', ee: "I didn't go to school." },
+            { h: '爱', p: 'ài', m: 'to love', ex: '我爱我的妈妈。', ee: 'I love my mom.' },
+            { h: '读', p: 'dú', m: 'to read aloud', ex: '请读这个字。', ee: 'Please read this character.' },
+            { h: '说话', p: 'shuōhuà', m: 'to talk', ex: '他在说话。', ee: 'He is talking.' },
+            { h: '看见', p: 'kànjiàn', m: 'to see', ex: '我看见他了。', ee: 'I saw him.' },
+            { h: '学习', p: 'xuéxí', m: 'to study', ex: '我在学习中文。', ee: "I'm studying Chinese." },
+            { h: '睡觉', p: 'shuìjiào', m: 'to sleep', ex: '我想睡觉。', ee: 'I want to sleep.' },
+            { h: '打电话', p: 'dǎ diànhuà', m: 'to make a phone call', ex: '我给妈妈打电话。', ee: "I'm calling mom." },
+            { h: '喂', p: 'wèi', m: 'hello (on the phone)', ex: '喂，你好！', ee: 'Hello? (on the phone)' },
+            { h: '开', p: 'kāi', m: 'to open, to drive', ex: '请开门。', ee: 'Please open the door.' },
+            { h: '和', p: 'hé', m: 'and, with', ex: '我和朋友去学校。', ee: 'My friend and I go to school.' },
+            { h: '都', p: 'dōu', m: 'all, both', ex: '我们都是学生。', ee: 'We are all students.' },
+            { h: '大', p: 'dà', m: 'big', ex: '这个苹果很大。', ee: 'This apple is big.' },
+            { h: '小', p: 'xiǎo', m: 'small', ex: '我的家很小。', ee: 'My home is small.' },
+            { h: '多', p: 'duō', m: 'many, much', ex: '他有很多朋友。', ee: 'He has many friends.' },
+            { h: '少', p: 'shǎo', m: 'few, little', ex: '人很少。', ee: 'There are few people.' },
+            { h: '冷', p: 'lěng', m: 'cold', ex: '今天很冷。', ee: "It's cold today." },
+            { h: '热', p: 'rè', m: 'hot', ex: '今天太热了。', ee: "It's too hot today." },
+            { h: '漂亮', p: 'piàoliang', m: 'pretty, beautiful', ex: '她很漂亮。', ee: 'She is pretty.' },
+            { h: '天气', p: 'tiānqì', m: 'weather', ex: '今天天气很好。', ee: 'The weather is nice today.' },
+            { h: '下雨', p: 'xià yǔ', m: 'to rain', ex: '今天下雨了。', ee: "It's raining today." },
+            { h: '些', p: 'xiē', m: 'some', ex: '我买了一些水果。', ee: 'I bought some fruit.' },
+            { h: '上', p: 'shàng', m: 'on, above, up', ex: '书在桌子上。', ee: 'The book is on the table.' },
+            { h: '下', p: 'xià', m: 'below, down, next', ex: '我下个星期去北京。', ee: "I'm going to Beijing next week." },
+            { h: '里', p: 'lǐ', m: 'inside', ex: '水在杯子里。', ee: 'The water is in the cup.' },
+            { h: '前面', p: 'qiánmiàn', m: 'in front, ahead', ex: '商店在前面。', ee: 'The store is up ahead.' },
+            { h: '后面', p: 'hòumiàn', m: 'behind, at the back', ex: '学校在商店后面。', ee: 'The school is behind the store.' },
+            { h: '商店', p: 'shāngdiàn', m: 'store, shop', ex: '商店里有很多人。', ee: 'There are many people in the store.' },
+            { h: '饭店', p: 'fàndiàn', m: 'restaurant, hotel', ex: '我们在饭店吃饭。', ee: 'We eat at a restaurant.' },
+            { h: '医院', p: 'yīyuàn', m: 'hospital', ex: '他在医院工作。', ee: 'He works at a hospital.' },
+            { h: '火车站', p: 'huǒchēzhàn', m: 'train station', ex: '火车站在哪儿？', ee: "Where's the train station?" },
+            { h: '北京', p: 'Běijīng', m: 'Beijing', ex: '我想去北京。', ee: 'I want to go to Beijing.' },
+            { h: '出租车', p: 'chūzūchē', m: 'taxi', ex: '我们坐出租车去。', ee: "We're going by taxi." },
+            { h: '飞机', p: 'fēijī', m: 'airplane', ex: '我坐飞机去中国。', ee: "I'm flying to China." },
+            { h: '东西', p: 'dōngxi', m: 'thing, stuff', ex: '你买什么东西？', ee: 'What are you buying?' },
+            { h: '书', p: 'shū', m: 'book', ex: '这是我的书。', ee: 'This is my book.' },
+            { h: '本', p: 'běn', m: 'measure word for books', ex: '我有一本书。', ee: 'I have a book.' },
+            { h: '字', p: 'zì', m: 'character, word', ex: '我会写这个字。', ee: 'I can write this character.' },
+            { h: '杯子', p: 'bēizi', m: 'cup, glass', ex: '这是我的杯子。', ee: 'This is my cup.' },
+            { h: '桌子', p: 'zhuōzi', m: 'table, desk', ex: '桌子上有书。', ee: 'There are books on the table.' },
+            { h: '椅子', p: 'yǐzi', m: 'chair', ex: '这儿有一个椅子。', ee: "There's a chair here." },
+            { h: '衣服', p: 'yīfu', m: 'clothes', ex: '我想买衣服。', ee: 'I want to buy clothes.' },
+            { h: '电脑', p: 'diànnǎo', m: 'computer', ex: '我的电脑很小。', ee: 'My computer is small.' },
+            { h: '电视', p: 'diànshì', m: 'television', ex: '他在看电视。', ee: 'He is watching TV.' },
+            { h: '电影', p: 'diànyǐng', m: 'movie', ex: '我们去看电影吧。', ee: "Let's go see a movie." },
+            { h: '菜', p: 'cài', m: 'dish, vegetable', ex: '这个菜很好吃。', ee: 'This dish is delicious.' },
+            { h: '米饭', p: 'mǐfàn', m: 'cooked rice', ex: '我要米饭。', ee: 'I want rice.' },
+            { h: '水果', p: 'shuǐguǒ', m: 'fruit', ex: '我喜欢吃水果。', ee: 'I like eating fruit.' },
+            { h: '苹果', p: 'píngguǒ', m: 'apple', ex: '我喜欢吃苹果。', ee: 'I like eating apples.' },
+            { h: '块', p: 'kuài', m: 'yuan (money), piece', ex: '这个三块钱。', ee: 'This is three yuan.' },
+            { h: '狗', p: 'gǒu', m: 'dog', ex: '我喜欢狗。', ee: 'I like dogs.' },
+            { h: '猫', p: 'māo', m: 'cat', ex: '她有一只猫。', ee: 'She has a cat.' }
+        ];
+
+        const STORIES = [
+            {
+                id: 'friend', title: '我的朋友', en: 'My friend', level: 1,
+                gloss: { '小明': ['Xiǎo Míng', 'Xiao Ming (a name)', 1], '大卫': ['Dàwèi', 'David (a name)', 1], '好喝': ['hǎohē', 'tasty (drinks)'] },
+                s: [
+                    ['我 叫 小明 。', 'My name is Xiao Ming.'],
+                    ['我 是 学生 。', 'I am a student.'],
+                    ['我 有 一个 朋友 。', 'I have a friend.'],
+                    ['他 叫 大卫 。', 'His name is David.'],
+                    ['大卫 是 老师 。', 'David is a teacher.'],
+                    ['他 很 好 。', 'He is very nice.'],
+                    ['我们 都 喜欢 茶 。', 'We both like tea.'],
+                    ['今天 我们 喝 茶 。', 'Today we are drinking tea.'],
+                    ['茶 很 好喝 。', 'The tea is tasty.'],
+                    ['大卫 说 ： “ 谢谢 你 ！ ”', 'David says: "Thank you!"'],
+                    ['我 说 ： “ 不客气 。 ”', 'I say: "You\'re welcome."']
+                ]
+            },
+            {
+                id: 'day', title: '我的一天', en: 'My day', level: 1,
+                gloss: { '起床': ['qǐchuáng', 'to get up'], '吃饭': ['chīfàn', 'to eat (a meal)'], '还': ['hái', 'still, also, again'] },
+                s: [
+                    ['早上 七 点 ， 我 起床 。', 'At seven in the morning, I get up.'],
+                    ['我 喝 咖啡 ， 吃 一个 苹果 。', 'I drink coffee and eat an apple.'],
+                    ['八 点 ， 我 去 学校 。', 'At eight, I go to school.'],
+                    ['上午 我 学习 中文 。', 'In the morning I study Chinese.'],
+                    ['中午 我 和 同学 吃饭 。', 'At noon I eat with my classmates.'],
+                    ['下午 我 工作 。', 'In the afternoon I work.'],
+                    ['晚上 我 回 家 。', 'In the evening I go home.'],
+                    ['我 看 电视 ， 看 书 。', 'I watch TV and read books.'],
+                    ['十 点 ， 我 睡觉 。', 'At ten, I go to sleep.'],
+                    ['明天 我 还 去 学校 。', 'Tomorrow I go to school again.']
+                ]
+            },
+            {
+                id: 'family', title: '我的家', en: 'My family', level: 1,
+                gloss: { '大大': ['Dàda', 'Dada (the dog\'s name)', 1], '也': ['yě', 'also, too'], '它': ['tā', 'it'] },
+                s: [
+                    ['我 家 有 四 个 人 。', 'There are four people in my family.'],
+                    ['爸爸 、 妈妈 、 我 和 我 的 狗 。', 'Dad, mom, me, and my dog.'],
+                    ['我 爸爸 是 医生 ， 他 在 医院 工作 。', 'My dad is a doctor; he works at a hospital.'],
+                    ['我 妈妈 是 老师 。', 'My mom is a teacher.'],
+                    ['我 的 狗 叫 大大 。', 'My dog is called Dada.'],
+                    ['大大 很 大 ， 也 很 漂亮 。', 'Dada is very big, and very pretty too.'],
+                    ['它 喜欢 吃 米饭 。', 'It likes eating rice.'],
+                    ['狗 也 是 人 吗 ？', 'Is a dog a person too?'],
+                    ['妈妈 说 ： “ 是 ！ ”', 'Mom says: "Yes!"']
+                ]
+            },
+            {
+                id: 'restaurant', title: '在饭店', en: 'At the restaurant', level: 2,
+                gloss: { '吃饭': ['chīfàn', 'to eat (a meal)'], '问': ['wèn', 'to ask'], '这个': ['zhège', 'this one'], '老板': ['lǎobǎn', 'boss, owner'], '好吃': ['hǎochī', 'delicious'] },
+                s: [
+                    ['今天 中午 ， 我 和 妈妈 去 饭店 吃饭 。', 'Today at noon, mom and I go to a restaurant to eat.'],
+                    ['饭店 里 人 很 多 。', 'There are lots of people in the restaurant.'],
+                    ['妈妈 说 ： “ 我 想 吃 米饭 。 ”', 'Mom says: "I want to eat rice."'],
+                    ['我 想 吃 菜 。', 'I want to eat vegetables.'],
+                    ['我 问 ： “ 这个 菜 多少 钱 ？ ”', 'I ask: "How much is this dish?"'],
+                    ['老板 说 ： “ 十 块 。 ”', 'The owner says: "Ten yuan."'],
+                    ['我 说 ： “ 太 好 了 ！ ”', 'I say: "Great!"'],
+                    ['菜 很 好吃 。', 'The food is delicious.'],
+                    ['妈妈 很 高兴 。', 'Mom is very happy.']
+                ]
+            },
+            {
+                id: 'weather', title: '下雨了', en: "It's raining", level: 2,
+                gloss: { '也': ['yě', 'also, too'], '它': ['tā', 'it'], '出去': ['chūqù', 'to go out'], '知道': ['zhīdào', 'to know (a fact)'] },
+                s: [
+                    ['今天 天气 不 好 。', 'The weather is bad today.'],
+                    ['下雨 了 。', "It's raining."],
+                    ['我 不 想 去 商店 。', "I don't want to go to the store."],
+                    ['我 在 家 里 看 电影 。', "I'm watching a movie at home."],
+                    ['我 的 猫 在 椅子 上 。', 'My cat is on the chair.'],
+                    ['它 也 不 想 出去 。', "It doesn't want to go out either."],
+                    ['昨天 很 热 ， 今天 很 冷 。', 'Yesterday was hot, today is cold.'],
+                    ['明天 天气 怎么样 ？', 'What will the weather be like tomorrow?'],
+                    ['我 不 知道 。', "I don't know."]
+                ]
+            },
+            {
+                id: 'phone', title: '打电话', en: 'A phone call', level: 2,
+                gloss: { '小明': ['Xiǎo Míng', 'Xiao Ming (a name)', 1], '回来': ['huílai', 'to come back'] },
+                s: [
+                    ['喂 ， 你好 ！ 你 是 谁 ？', 'Hello? Hi! Who is this?'],
+                    ['我 是 小明 。 你 在 哪儿 ？', "It's Xiao Ming. Where are you?"],
+                    ['我 在 火车站 。', "I'm at the train station."],
+                    ['你 去 哪儿 ？', 'Where are you going?'],
+                    ['我 去 北京 。', "I'm going to Beijing."],
+                    ['你 什么 时候 回来 ？', 'When are you coming back?'],
+                    ['下 个 星期 。', 'Next week.'],
+                    ['好 ， 再见 ！', 'Okay, bye!'],
+                    ['再见 ！', 'Bye!']
+                ]
+            },
+            {
+                id: 'shopping', title: '买东西', en: 'Shopping', level: 3,
+                gloss: { '星期六': ['Xīngqīliù', 'Saturday'], '问': ['wèn', 'to ask'], '件': ['jiàn', 'measure word for clothes'], '一百': ['yìbǎi', 'one hundred'], '贵': ['guì', 'expensive'], '一些': ['yìxiē', 'some'], '便宜': ['piányi', 'cheap'] },
+                s: [
+                    ['星期六 ， 我 去 商店 买 东西 。', 'On Saturday, I go to the store to buy things.'],
+                    ['我 想 买 衣服 。', 'I want to buy clothes.'],
+                    ['这 件 衣服 很 漂亮 。', 'This piece of clothing is very pretty.'],
+                    ['我 问 ： “ 多少 钱 ？ ”', 'I ask: "How much?"'],
+                    ['小姐 说 ： “ 一百 块 。 ”', 'The shop assistant says: "100 yuan."'],
+                    ['太 贵 了 ！', 'Too expensive!'],
+                    ['我 没 买 衣服 。', "I didn't buy the clothes."],
+                    ['我 买 了 一些 水果 。', 'I bought some fruit.'],
+                    ['水果 很 便宜 。', 'The fruit is cheap.']
+                ]
+            },
+            {
+                id: 'learning', title: '学中文', en: 'Learning Chinese', level: 3,
+                gloss: {
+                    '一些': ['yìxiē', 'some'], '也': ['yě', 'also, too'], '难': ['nán', 'difficult'], '但是': ['dànshì', 'but'],
+                    '有意思': ['yǒu yìsi', 'interesting'], '每天': ['měitiān', 'every day'], '歌': ['gē', 'song'],
+                    '哪里': ['nǎlǐ', 'where; said twice ("哪里哪里") it is a modest reply to praise: "oh, not really"'], '明年': ['míngnián', 'next year']
+                },
+                s: [
+                    ['我 学 中文 学 了 一 年 。', "I've been studying Chinese for a year."],
+                    ['我 会 说 一些 汉语 ， 也 会 写 一些 字 。', 'I can speak some Chinese and can also write some characters.'],
+                    ['中文 的 字 很 难 ， 但是 很 有意思 。', 'Chinese characters are hard, but very interesting.'],
+                    ['我 每天 都 听 中文 。', 'I listen to Chinese every day.'],
+                    ['我 听 中文 歌 ， 看 中文 电影 。', 'I listen to Chinese songs and watch Chinese movies.'],
+                    ['我 的 中国 朋友 说 ： “ 你 的 中文 很 好 ！ ”', 'My Chinese friend says: "Your Chinese is great!"'],
+                    ['我 说 ： “ 哪里 哪里 。 ”', 'I say: "Oh, not really."'],
+                    ['明年 我 想 去 中国 。', 'Next year I want to go to China.']
+                ]
+            }
+        ];
+
+        const app = document.getElementById('app');
+        if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+        let state = load();
+        let view = 'words';
+        let search = '';
+        let openPara = null;
+        let gloss = null;
+        let playing = -1;
+        const tr = { text: '', out: '', err: '', busy: false, sents: [], saved: false };
+
+        // ---------- storage ----------
+
+        function load() {
+            let s = null;
+            try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+            if (!s || !Array.isArray(s.words)) s = { words: [] };
+            if (s.v !== 4) {
+                s.words = (s.words || []).map(w => ({
+                    h: w.h || '', p: w.p || '', m: w.m || '', ex: w.ex || '', ee: w.ee || ''
+                })).filter(w => w.h && w.p && w.m);
+                s.v = 4;
+            }
+            s.paragraphs = Array.isArray(s.paragraphs) ? s.paragraphs : [];
+            s.removed = s.removed || [];
+            if (s.rate == null) s.rate = 0.7;
+            if (s.audioSrc == null) s.audioSrc = 'online';
+            const have = new Set(s.words.map(w => w.h));
+            const gone = new Set(s.removed);
+            SEED.forEach(x => {
+                if (!have.has(x.h) && !gone.has(x.h)) s.words.push({ h: x.h, p: x.p, m: x.m, ex: x.ex || '', ee: x.ee || '' });
+            });
+            return s;
+        }
+
+        function save() {
+            state.updatedAt = Date.now();
+            localStorage.setItem(KEY, JSON.stringify(state));
+        }
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        // ---------- pinyin ----------
+
+        const MARK = {
+            'ā': 'a1', 'á': 'a2', 'ǎ': 'a3', 'à': 'a4', 'ē': 'e1', 'é': 'e2', 'ě': 'e3', 'è': 'e4',
+            'ī': 'i1', 'í': 'i2', 'ǐ': 'i3', 'ì': 'i4', 'ō': 'o1', 'ó': 'o2', 'ǒ': 'o3', 'ò': 'o4',
+            'ū': 'u1', 'ú': 'u2', 'ǔ': 'u3', 'ù': 'u4', 'ǖ': 'v1', 'ǘ': 'v2', 'ǚ': 'v3', 'ǜ': 'v4', 'ü': 'v0'
+        };
+        const SYL = /^(?:(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])(?:iang|iong|uang|ang|eng|ing|ong|ian|iao|uai|uan|van|ai|ei|ao|ou|an|en|in|un|vn|ia|ie|iu|ua|uo|ue|ve|ui|a|o|e|i|u|v)|ang|eng|ai|ei|ao|ou|an|en|er|a|o|e|r)$/;
+
+        function seg(s) {
+            const out = [];
+            const dead = new Set();
+            const go = i => {
+                if (i === s.length) return true;
+                if (dead.has(i)) return false;
+                for (let L = Math.min(6, s.length - i); L >= 1; L--) {
+                    if (SYL.test(s.slice(i, i + L))) {
+                        out.push(L);
+                        if (go(i + L)) return true;
+                        out.pop();
+                    }
+                }
+                dead.add(i);
+                return false;
+            };
+            return go(0) ? out : null;
+        }
+
+        function syllables(text) {
+            const chars = [...String(text || '').normalize('NFC').replace(/u:/gi, 'ü')];
+            const tokens = [];
+            let run = [];
+            const flush = digit => {
+                if (!run.length) return;
+                const base = run.map(c => c.b).join('');
+                const lens = seg(base) || [run.length];
+                let k = 0;
+                lens.forEach((L, idx) => {
+                    const part = run.slice(k, k + L);
+                    k += L;
+                    let t = part.reduce((a, c) => a || c.t, 0);
+                    if (!t && digit && idx === lens.length - 1) t = digit;
+                    tokens.push({ s: part.map(c => c.o).join(''), b: part.map(c => c.b).join(''), t: t || 5, x: !!t });
+                });
+                run = [];
+            };
+            for (const ch of chars) {
+                const lc = ch.toLowerCase();
+                if (MARK[lc]) run.push({ o: ch, b: MARK[lc][0], t: Number(MARK[lc][1]) });
+                else if (/[a-z]/.test(lc)) run.push({ o: ch, b: lc, t: 0 });
+                else if (/[0-5]/.test(ch) && run.length) {
+                    const d = Number(ch);
+                    run[run.length - 1].o += ch;
+                    flush(d === 0 ? 5 : d);
+                } else {
+                    flush(0);
+                    tokens.push({ sep: true, s: ch });
+                }
+            }
+            flush(0);
+            return tokens;
+        }
+
+        function colorPinyin(p) {
+            return syllables(p).map(x => x.sep ? esc(x.s) : '<span class="t' + x.t + '">' + esc(x.s.replace(/[0-5]$/, '')) + '</span>').join('');
+        }
+
+        const isCJK = ch => /[\u3400-\u9fff\uf900-\ufaff]/.test(ch);
+        const isWordTok = t => [...t].some(isCJK);
+
+        function colorHanzi(h, p) {
+            const sy = syllables(p).filter(x => !x.sep);
+            const chars = [...h];
+            if (chars.filter(isCJK).length !== sy.length) return esc(h);
+            let k = 0;
+            return chars.map(ch => isCJK(ch) ? '<span class="t' + sy[k++].t + '">' + esc(ch) + '</span>' : esc(ch)).join('');
+        }
+
+        function numToMark(s) {
+            const m = /^(.*?)([1-5])$/.exec(s);
+            if (!m) return s;
+            const syl = m[1].replace(/v/g, 'ü').replace(/V/g, 'Ü');
+            const tone = Number(m[2]);
+            if (tone === 5) return syl;
+            const table = { a: 'āáǎà', e: 'ēéěè', i: 'īíǐì', o: 'ōóǒò', u: 'ūúǔù', 'ü': 'ǖǘǚǜ' };
+            const lower = syl.toLowerCase();
+            let idx = lower.search(/[ae]/);
+            if (idx < 0) idx = lower.indexOf('ou');
+            if (idx < 0) { for (let j = lower.length - 1; j >= 0; j--) if (table[lower[j]]) { idx = j; break; } }
+            if (idx < 0) return syl;
+            const ch = lower[idx];
+            let rep = table[ch][tone - 1];
+            if (syl[idx] !== ch) rep = rep.toUpperCase();
+            return syl.slice(0, idx) + rep + syl.slice(idx + 1);
+        }
+
+        // ---------- dictionary ----------
+
+        let DICT = null;
+        let DICT_LIST = null;
+        let dictLoading = null;
+        let dictFailed = false;
+
+        function loadDict() {
+            if (DICT) return Promise.resolve();
+            if (!dictLoading) {
+                dictLoading = fetch('dict.tsv').then(r => {
+                    if (!r.ok) throw new Error('http ' + r.status);
+                    return r.text();
+                }).then(txt => {
+                    const map = new Map();
+                    const list = [];
+                    for (const line of txt.split('\n')) {
+                        if (!line) continue;
+                        const a = line.split('\t');
+                        const e = { h: a[0], p: a[1], d: a[2] || '' };
+                        list.push(e);
+                        const arr = map.get(e.h);
+                        if (arr) arr.push(e); else map.set(e.h, [e]);
+                    }
+                    DICT = map;
+                    DICT_LIST = list;
+                    dictFailed = false;
+                }).catch(e => {
+                    dictLoading = null;
+                    dictFailed = true;
+                    throw e;
+                });
+            }
+            return dictLoading;
+        }
+
+        const plainPy = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/v/g, 'u').replace(/[^a-z]/g, '');
+        const short = (d, n) => (d && d.length > (n || 80)) ? d.slice(0, n || 80) + '…' : (d || '');
+
+        const GLOSS = {};
+        STORIES.forEach(st => Object.assign(GLOSS, st.gloss));
+
+        function deckWord(h) {
+            return state.words.find(w => w.h === h);
+        }
+
+        function lookupAny(t) {
+            const w = deckWord(t);
+            if (w) return { h: t, p: w.p, m: w.m, w };
+            const g = GLOSS[t];
+            if (g) return { h: t, p: g[0], m: g[1], name: !!g[2] };
+            if (DICT && DICT.has(t)) {
+                const e = DICT.get(t)[0];
+                return { h: t, p: e.p, m: e.d, dict: true };
+            }
+            return null;
+        }
+
+        function tokenize(text) {
+            const deck = new Set(state.words.map(w => w.h));
+            const has = s => deck.has(s) || !!GLOSS[s] || (DICT && DICT.has(s));
+            const chars = [...String(text || '')];
+            const out = [];
+            let i = 0;
+            while (i < chars.length) {
+                const ch = chars[i];
+                if (isCJK(ch)) {
+                    let take = 1;
+                    for (let L = Math.min(7, chars.length - i); L > 1; L--) {
+                        const part = chars.slice(i, i + L);
+                        if (part.every(isCJK) && has(part.join(''))) { take = L; break; }
+                    }
+                    out.push(chars.slice(i, i + take).join(''));
+                    i += take;
+                } else if (/[A-Za-z0-9]/.test(ch)) {
+                    let j = i;
+                    while (j < chars.length && /[A-Za-z0-9'’]/.test(chars[j])) j++;
+                    out.push(chars.slice(i, j).join(''));
+                    i = j;
+                } else if (!/\s/.test(ch)) {
+                    out.push(ch);
+                    i++;
+                } else {
+                    i++;
+                }
+            }
+            return out;
+        }
+
+        let CC = null;
+        function compoundCount(h) {
+            if (!CC) {
+                CC = new Map();
+                for (const e of DICT_LIST) {
+                    const ch = [...e.h];
+                    const seen = new Set();
+                    for (let i = 0; i < ch.length; i++) for (let L = 1; L <= 4 && i + L <= ch.length; L++) seen.add(ch.slice(i, i + L).join(''));
+                    seen.forEach(x => CC.set(x, (CC.get(x) || 0) + 1));
+                }
+            }
+            return CC.get(h) || 0;
+        }
+
+        function searchDict(q) {
+            q = q.trim();
+            const res = { zh: [], py: [], en: [] };
+            if (!q || !DICT) return res;
+            const deck = new Set(state.words.map(w => w.h));
+            if ([...q].some(isCJK)) {
+                const exact = DICT.get(q) || [];
+                const more = [];
+                for (const e of DICT_LIST) {
+                    if (e.h !== q && e.h.includes(q)) {
+                        more.push(e);
+                        if (more.length > 600) break;
+                    }
+                }
+                more.sort((a, b) => (b.h.startsWith(q) - a.h.startsWith(q)) || (deck.has(b.h) - deck.has(a.h)) || a.h.length - b.h.length);
+                res.zh = exact.concat(more.slice(0, 40));
+                return res;
+            }
+            const pq = plainPy(q);
+            if (pq && seg(pq)) {
+                if (DICT_LIST[0].q == null) DICT_LIST.forEach(e => { e.q = plainPy(e.p); });
+                const rank = e => (deck.has(e.h) ? -2 : 0) + (/^[A-Z]/.test(e.p) ? 1 : 0) - Math.log2(1 + compoundCount(e.h)) * 0.3;
+                const exact = DICT_LIST.filter(e => e.q === pq).sort((a, b) => rank(a) - rank(b));
+                const pre = pq.length >= 3 ? DICT_LIST.filter(e => e.q !== pq && e.q.startsWith(pq)).sort((a, b) => rank(a) - rank(b) || a.q.length - b.q.length).slice(0, 12) : [];
+                res.py = exact.slice(0, 30).concat(pre);
+            }
+            const ql = q.toLowerCase();
+            if (/[a-z]/.test(ql) && ql.length >= 2) {
+                const reW = new RegExp('(^|[^a-z])' + ql.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z])');
+                const scored = [];
+                for (const e of DICT_LIST) {
+                    const d = e.d.toLowerCase();
+                    if (!d.includes(ql)) continue;
+                    const segs = d.split('; ');
+                    let s;
+                    if (segs.some(x => x === ql || x === 'to ' + ql || x === 'a ' + ql || x === 'an ' + ql || x === 'the ' + ql)) s = 0;
+                    else if (reW.test(d)) s = 2;
+                    else continue;
+                    if (segs[0] === ql || segs[0] === 'to ' + ql) s -= 0.5;
+                    if (deck.has(e.h)) s -= 1.5;
+                    if (/^[A-Z]/.test(e.p)) s += 1.5;
+                    scored.push([s - Math.log2(1 + compoundCount(e.h)) * 0.3, e]);
+                }
+                scored.sort((a, b) => a[0] - b[0]);
+                res.en = scored.slice(0, 30).map(x => x[1]);
+            }
+            return res;
+        }
+
+        function charsHTML(h) {
+            if (!DICT || [...h].length < 2) return '';
+            return '<p class="muted">' + [...h].filter(isCJK).map(ch => {
+                const e = DICT.get(ch);
+                return '<b>' + esc(ch) + '</b> ' + (e ? colorPinyin(e[0].p) + ' ' + esc(short(e[0].d, 50)) : '');
+            }).join('<br>') + '</p>';
+        }
+
+        // ---------- sound ----------
+
+        let curAudio = null;
+        let audioToken = 0;
+        let onlineFailed = 0;
+        let currentUtter = null;
+        const useOnline = () => typeof window.Audio === 'function' && state.audioSrc !== 'device' && onlineFailed < 3;
+
+        function pickVoice() {
+            const voices = window.speechSynthesis.getVoices();
+            if (state.voice) {
+                const chosen = voices.find(v => v.voiceURI === state.voice);
+                if (chosen) return chosen;
+            }
+            const mandarin = voices.filter(v => /^zh[-_]CN$/i.test(v.lang) || /^zh[-_]Hans/i.test(v.lang));
+            const pool = mandarin.length ? mandarin : voices.filter(v => /^zh/i.test(v.lang));
+            const score = v => {
+                const n = v.name || '';
+                let s = 0;
+                if (/neural|natural|premium|enhanced/i.test(n)) s += 8;
+                if (/xiaoxiao|yaoyao|huihui|ting[- ]?ting|meijia|female|女/i.test(n)) s += 6;
+                if (/kangkang|yunxi|yunyang|male|男/i.test(n)) s -= 6;
+                if (/taiwan|hong kong|cantonese/i.test(n + ' ' + v.lang) || /^zh[-_](TW|HK)/i.test(v.lang)) s -= 10;
+                if (v.localService) s += 1;
+                return s;
+            };
+            return pool.slice().sort((a, b) => score(b) - score(a))[0];
+        }
+
+        function speakDevice(text, rate, onend) {
+            if (!('speechSynthesis' in window) || !text) { if (onend) setTimeout(onend, 0); return; }
+            const synth = window.speechSynthesis;
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'zh-CN';
+            u.rate = rate || state.rate || 0.7;
+            const voice = pickVoice();
+            if (voice) u.voice = voice;
+            let started = false;
+            let finished = false;
+            const finish = () => { if (finished) return; finished = true; if (currentUtter === u) currentUtter = null; if (onend) onend(); };
+            u.onstart = () => { started = true; };
+            u.onend = finish;
+            u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') finish(); };
+            currentUtter = u;
+            const go = tries => {
+                if (currentUtter !== u) return;
+                synth.resume();
+                synth.speak(u);
+                setTimeout(() => {
+                    if (currentUtter !== u || started || finished) return;
+                    if (synth.speaking) return;
+                    if (tries > 0) { synth.cancel(); setTimeout(() => go(tries - 1), 150); }
+                    else finish();
+                }, 3000);
+            };
+            if (synth.speaking || synth.pending) { synth.cancel(); setTimeout(() => go(1), 120); }
+            else go(1);
+        }
+
+        function ttsChunks(text) {
+            const t = String(text).replace(/\s+/g, ' ').trim();
+            if (t.length <= 180) return [t];
+            const parts = t.split(/(?<=[。！？!?；;，,、])/);
+            const out = [];
+            let cur = '';
+            parts.forEach(x => {
+                while (x.length > 180) { if (cur) { out.push(cur); cur = ''; } out.push(x.slice(0, 180)); x = x.slice(180); }
+                if ((cur + x).length > 180) { out.push(cur); cur = x; } else cur += x;
+            });
+            if (cur) out.push(cur);
+            return out.filter(Boolean);
+        }
+
+        const ttsUrl = t => 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=' + encodeURIComponent(t);
+
+        function speak(text, rate, onend) {
+            stopSpeech();
+            if (!text || !String(text).trim()) { if (onend) setTimeout(onend, 0); return; }
+            if (!useOnline()) return speakDevice(text, rate, onend);
+            const my = ++audioToken;
+            const r = Math.max(0.5, Math.min(1.5, rate || state.rate || 0.7));
+            const chunks = ttsChunks(text);
+            let done = false;
+            const finish = () => { if (done) return; done = true; if (my === audioToken) curAudio = null; if (onend) onend(); };
+            const play = n => {
+                if (my !== audioToken) return;
+                if (n >= chunks.length) return finish();
+                const a = new window.Audio();
+                a.preload = 'auto';
+                a.preservesPitch = true;
+                a.webkitPreservesPitch = true;
+                curAudio = a;
+                let ok = false;
+                a.onplaying = () => { ok = true; onlineFailed = 0; };
+                a.onended = () => play(n + 1);
+                a.onerror = () => {
+                    if (my !== audioToken) return;
+                    onlineFailed++;
+                    curAudio = null;
+                    speakDevice(chunks.slice(n).join(''), rate, finish);
+                };
+                a.src = ttsUrl(chunks[n]);
+                a.playbackRate = r;
+                a.defaultPlaybackRate = r;
+                const pr = a.play();
+                if (pr && pr.catch) pr.catch(e => {
+                    if (my !== audioToken || ok) return;
+                    if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) return finish();
+                    a.onerror();
+                });
+            };
+            play(0);
+        }
+
+        function stopSpeech() {
+            audioToken++;
+            if (curAudio) { try { curAudio.pause(); curAudio.onended = curAudio.onerror = null; } catch (e) { } curAudio = null; }
+            currentUtter = null;
+            if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel();
+        }
+
+        if ('speechSynthesis' in window) {
+            const unlock = () => {
+                const u = new SpeechSynthesisUtterance(' ');
+                u.volume = 0;
+                window.speechSynthesis.speak(u);
+                document.removeEventListener('pointerdown', unlock, true);
+                document.removeEventListener('keydown', unlock, true);
+            };
+            document.addEventListener('pointerdown', unlock, true);
+            document.addEventListener('keydown', unlock, true);
+        }
+
+        // ---------- paragraphs ----------
+
+        const storySents = st => st.s.map(([zh, en]) => ({ toks: zh.split(' ').filter(Boolean), en }));
+        const sentText = s => s.toks.join('');
+
+        function splitZh(text) {
+            return String(text || '').split(/(?<=[。！？!?；;\n])/).map(s => s.trim()).filter(Boolean);
+        }
+
+        function splitEn(text) {
+            return String(text || '').split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+        }
+
+        function makeSents(zh, en) {
+            const zs = splitZh(zh);
+            const es = splitEn(en);
+            if (zs.length === es.length) return zs.map((z, i) => ({ toks: tokenize(z), en: es[i] }));
+            return zs.map(z => ({ toks: tokenize(z), en: es.length === 1 ? es[0] : '' }));
+        }
+
+        function decodeEntities(s) {
+            const ta = document.createElement('textarea');
+            ta.innerHTML = s || '';
+            return ta.value;
+        }
+
+        function pinyinLine(toks) {
+            return toks.map(t => {
+                if (!isWordTok(t)) return esc(t);
+                const L = lookupAny(t);
+                return L ? colorPinyin(L.p) : esc(t);
+            }).join(' ').replace(/ ([，。！？、：”])/g, '$1');
+        }
+
+        function hanziLine(toks, n) {
+            return toks.map((t, j) => isWordTok(t)
+                ? '<span class="tok" data-act="tok" data-n="' + n + '" data-j="' + j + '">' + colorHanzi(t, (lookupAny(t) || {}).p || '') + '</span>'
+                : esc(t)).join('');
+        }
+
+        function paragraphHTML(sents) {
+            if (!sents.length) return '<p class="muted">Nothing here yet.</p>';
+            return sents.map((s, n) => '<div class="sent' + (playing === n ? ' cur' : '') + '" data-sent="' + n + '">' +
+                '<p class="py">' + pinyinLine(s.toks) + '</p>' +
+                '<p class="hz-line">' + hanziLine(s.toks, n) + ' <a href="#" data-act="sent" data-n="' + n + '" style="font-size:0.6em">🔊</a></p>' +
+                (s.en ? '<p class="en-line">' + esc(s.en) + '</p>' : '') + '</div>').join('');
+        }
+
+        function glossHTML(sents) {
+            if (!gloss || !sents[gloss.n]) return '';
+            const t = sents[gloss.n].toks[gloss.j];
+            if (!t) return '';
+            const L = lookupAny(t);
+            return '<div class="gloss"><p style="margin:0"><a href="#" data-act="unsel" style="float:right">✕</a>' +
+                '<span class="py">' + (L ? colorPinyin(L.p) : '') + '</span> ' + colorHanzi(t, (L || {}).p || '') +
+                ' <a href="#" data-act="speak-text" data-t="' + esc(t) + '">🔊</a></p>' +
+                '<p style="margin:0.3em 0">' + (L ? esc(short(L.m, 200)) : DICT ? 'Not in the dictionary.' : 'Loading dictionary…') + '</p>' +
+                charsHTML(t) + '</div>';
+        }
+
+        function curSents() {
+            if (view === 'translate') return tr.sents;
+            if (openPara) {
+                if (openPara.kind === 'story') return storySents(STORIES.find(x => x.id === openPara.id));
+                const p = state.paragraphs.find(x => x.id === openPara.id);
+                return p ? makeSents(p.zh, p.en) : [];
+            }
+            return [];
+        }
+
+        function playAll() {
+            const sents = curSents();
+            if (!sents.length) return;
+            const go = n => {
+                if (playing !== n) return;
+                document.querySelectorAll('[data-sent]').forEach((el, k) => el.classList.toggle('cur', k === n));
+                if (n >= sents.length) { playing = -1; render(); return; }
+                speak(sentText(sents[n]), state.rate, () => {
+                    if (playing !== n) return;
+                    playing = n + 1;
+                    setTimeout(() => go(n + 1), 500);
+                });
+            };
+            playing = 0;
+            go(0);
+        }
+
+        function stopPlay() {
+            playing = -1;
+            stopSpeech();
+        }
+
+        // ---------- views ----------
+
+        function nav() {
+            const dark = document.documentElement.dataset.theme === 'dark';
+            const v = (name, label) => view === name ? '<b>' + label + '</b>' : '<a href="#" data-act="' + name + '">' + label + '</a>';
+            return '<p class="nav">' + [v('words', 'Words'), v('paragraphs', 'Paragraphs'), v('translate', 'Translate'),
+                '<a href="#" data-act="theme">' + (dark ? '☀︎ Light' : '☾ Dark') + '</a>'].join(' | ') + '</p>';
+        }
+
+        function wordRow(w, i) {
+            if (!w) return '';
+            return '<div class="word"><span class="hz">' + colorHanzi(w.h, w.p) + '</span>' +
+                '<span class="body"><span class="py">' + colorPinyin(w.p) + '</span><br>' +
+                '<span class="en">' + esc(w.m) + '</span>' +
+                (w.ex ? '<br><span class="muted">' + esc(w.ex) + ' · ' + esc(w.ee) + '</span>' : '') + '</span>' +
+                '<span class="actions"><a href="#" data-act="speak-word" data-i="' + i + '">🔊</a> ' +
+                (i < 0 ? '' : '<a href="#" data-act="delete" data-i="' + i + '" title="Remove">×</a>') + '</span></div>';
+        }
+
+        function dictRow(e) {
+            return '<div class="word"><span class="hz">' + colorHanzi(e.h, e.p) + '</span>' +
+                '<span class="body"><span class="py">' + colorPinyin(e.p) + '</span><br>' +
+                '<span class="en">' + esc(short(e.d, 160)) + '</span>' +
+                (charsOpen === e.h ? charsHTML(e.h) : '') + '</span>' +
+                '<span class="actions"><a href="#" data-act="speak-text" data-t="' + esc(e.h) + '">🔊</a><br>' +
+                (deckWord(e.h) ? '<span class="muted">saved</span>' : '<a href="#" data-act="dict-add" data-h="' + esc(e.h) + '" data-p="' + esc(e.p) + '" data-d="' + esc(e.d) + '">+ add</a>') +
+                ([...e.h].length > 1 ? ' <a href="#" data-act="dict-chars" data-h="' + esc(e.h) + '">chars</a>' : '') + '</span></div>';
+        }
+
+        let charsOpen = '';
+
+        function renderWords() {
+            const q = search.trim();
+            let html = '<p><input id="search" class="search" placeholder="Search my words, or any Chinese word / pinyin / English" value="' + esc(search) + '"></p>';
+            if (!q) {
+                html += '<h2>My words (' + state.words.length + ')</h2>' +
+                    state.words.map((w, i) => wordRow(w, i)).join('');
+            } else {
+                const plain = s => syllables(s).map(x => x.sep ? x.s : x.b).join('').replace(/v/g, 'u');
+                const mine = state.words.map((w, i) => ({ w, i })).filter(o =>
+                    (o.w.h + ' ' + o.w.p + ' ' + plain(o.w.p) + ' ' + o.w.m).toLowerCase().includes(q.toLowerCase()));
+                html += mine.length ? '<h2>My words</h2>' + mine.map(o => wordRow(o.w, o.i)).join('') : '';
+                html += '<h2>Dictionary</h2>';
+                if (!DICT) html += '<p class="muted">' + (dictFailed ? 'Could not load the dictionary.' : 'Loading dictionary (first time only)…') + '</p>';
+                else {
+                    const r = searchDict(q);
+                    const all = r.zh.concat(r.py, r.en).filter((e, n, a) => a.findIndex(x => x.h === e.h && x.p === e.p) === n);
+                    html += all.length ? all.slice(0, 60).map(dictRow).join('') : '<p class="muted">No matches.</p>';
+                }
+            }
+            html += '<details><summary>Add a word</summary><form id="add">' +
+                '<p><input name="h" placeholder="汉字" required> <input name="p" placeholder="pinyin" required></p>' +
+                '<p><input name="m" placeholder="English" required> <button type="submit">Add</button></p>' +
+                '</form></details>' +
+                '<p class="muted">Dictionary data: <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict">CC-CEDICT</a>, CC BY-SA 4.0.</p>';
+            return html;
+        }
+
+        function renderParagraphs() {
+            if (openPara) {
+                const isStory = openPara.kind === 'story';
+                const p = isStory ? STORIES.find(x => x.id === openPara.id) : state.paragraphs.find(x => x.id === openPara.id);
+                if (!p) { openPara = null; return renderParagraphs(); }
+                const sents = curSents();
+                const title = isStory ? p.title + ' <span class="muted">' + esc(p.en) + '</span>' : esc(p.title);
+                return '<p><a href="#" data-act="para-list">← All paragraphs</a></p><h2>' + title + '</h2>' +
+                    '<p><button data-act="playall">' + (playing >= 0 ? '■ Stop' : '▶ Listen') + '</button></p>' +
+                    paragraphHTML(sents) + glossHTML(sents) +
+                    (isStory ? '' : '<p><button data-act="para-delete" data-id="' + esc(p.id) + '">Delete paragraph</button></p>');
+            }
+            let html = '<p class="muted">Read and listen to short paragraphs in Chinese. Pinyin on top, 汉字 in the middle, English underneath. Tap a word for its meaning.</p>' +
+                '<h2>Built-in</h2>' + STORIES.map(st => '<div class="list-item"><a href="#" data-act="open-story" data-id="' + st.id + '">' +
+                    esc(st.title) + '</a> <span class="muted">' + esc(st.en) + '</span></div>').join('');
+            html += '<h2>Saved (' + state.paragraphs.length + ')</h2>' +
+                (state.paragraphs.length ? state.paragraphs.map(p => '<div class="list-item"><a href="#" data-act="open-saved" data-id="' + esc(p.id) + '">' +
+                    esc(p.title) + '</a></div>').join('') : '<p class="muted">Translate something and save it here.</p>');
+            return html;
+        }
+
+        async function doTranslate() {
+            const text = tr.text.trim();
+            if (!text || tr.busy) return;
+            tr.busy = true;
+            tr.err = '';
+            tr.saved = false;
+            gloss = null;
+            stopPlay();
+            render();
+            const zhIn = [...text].some(isCJK);
+            const ready = loadDict().catch(() => { });
+            try {
+                const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(text.slice(0, 500)) +
+                    '&langpair=' + (zhIn ? 'zh-CN|en' : 'en|zh-CN');
+                const j = await (await fetch(url)).json();
+                tr.out = decodeEntities(j && j.responseData ? j.responseData.translatedText : '');
+                if (j && j.responseStatus && Number(j.responseStatus) !== 200) tr.err = String(j.responseDetails || 'Translation failed.');
+            } catch (e) {
+                tr.out = '';
+                tr.err = 'Translation service unreachable.';
+            }
+            await ready;
+            tr.sents = tr.out ? (zhIn ? makeSents(text, tr.out) : makeSents(tr.out, text)) : [];
+            tr.busy = false;
+            render();
+        }
+
+        function renderTranslate() {
+            let html = '<p class="muted">Type English or paste Chinese. Get a translation with pinyin, 汉字, English, and audio.</p>' +
+                '<textarea id="trtext" placeholder="I want to drink tea tomorrow / 我明天想喝茶">' + esc(tr.text) + '</textarea>' +
+                '<p><button data-act="do-translate">' + (tr.busy ? 'Translating…' : 'Translate') + '</button> ' +
+                '<span class="muted">⌘/Ctrl + Enter</span></p>' +
+                (tr.err ? '<p class="bad">' + esc(tr.err) + '</p>' : '');
+            if (tr.sents.length) {
+                const zh = tr.sents.map(s => sentText(s)).join('');
+                html += '<h2>Paragraph</h2>' +
+                    '<p><button data-act="playall">' + (playing >= 0 ? '■ Stop' : '▶ Listen') + '</button> ' +
+                    '<button data-act="save-para">' + (tr.saved ? 'Saved ✓' : 'Save paragraph') + '</button></p>' +
+                    '<div class="card">' + paragraphHTML(tr.sents) + glossHTML(tr.sents) + '</div>' +
+                    '<p class="muted">Chinese text: ' + esc(zh) + '</p>';
+            }
+            return html;
+        }
+
+        function settingsHTML() {
+            const voices = ('speechSynthesis' in window) ? window.speechSynthesis.getVoices().filter(v => /^zh/i.test(v.lang)) : [];
+            return '<details><summary>Sound & backup</summary>' +
+                '<p>Voice <select id="audiosrc"><option value="online"' + (state.audioSrc !== 'device' ? ' selected' : '') + '>Online (clearest)</option>' +
+                '<option value="device"' + (state.audioSrc === 'device' ? ' selected' : '') + '>This device</option></select> ' +
+                'Speed <select id="rate">' + [0.5, 0.6, 0.7, 0.8, 0.9, 1].map(r => '<option value="' + r + '"' + (Math.abs(r - state.rate) < 0.01 ? ' selected' : '') + '>' + r + '×</option>').join('') + '</select> ' +
+                '<button data-act="sound-test">▶ Test</button></p>' +
+                (state.audioSrc === 'device' && voices.length ? '<p>Voice <select id="voice"><option value="">automatic</option>' + voices.map(v =>
+                    '<option value="' + esc(v.voiceURI) + '"' + (state.voice === v.voiceURI ? ' selected' : '') + '>' + esc(v.name + ' (' + v.lang + ')') + '</option>').join('') + '</select></p>' : '') +
+                '<p>Your words are saved in this browser.</p>' +
+                '<p><button data-act="export">Export progress</button> <button data-act="import-pick">Import progress</button>' +
+                '<input id="import" type="file" accept="application/json,.json" hidden></p>' +
+                '</details>';
+        }
+
+        function render() {
+            const views = { words: renderWords, paragraphs: renderParagraphs, translate: renderTranslate };
+            app.innerHTML = nav() + '<h1>Chinese</h1>' + (views[view] || renderWords)() + settingsHTML();
+        }
+
+        function setView(next) {
+            stopPlay();
+            gloss = null;
+            view = next;
+            openPara = null;
+            render();
+            if ((next === 'words' && search.trim()) || next === 'paragraphs' || next === 'translate') {
+                loadDict().then(() => { if (view === next) render(); }, () => { });
+            }
+        }
+
+        // ---------- actions ----------
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'chinese-backup.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const s = JSON.parse(reader.result);
+                    if (!s || !Array.isArray(s.words)) throw new Error('bad file');
+                    if (!confirm('Replace your current words with this backup (' + s.words.length + ' words)?')) return;
+                    localStorage.setItem(KEY, JSON.stringify(s));
+                    state = load();
+                    save();
+                    openPara = null;
+                    render();
+                } catch (e) {
+                    alert('That file is not a valid backup.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        app.addEventListener('click', e => {
+            const a = e.target.closest('[data-act]');
+            if (!a) return;
+            e.preventDefault();
+            const act = a.dataset.act;
+            if (['words', 'paragraphs', 'translate'].includes(act)) return setView(act);
+            if (act === 'theme') {
+                const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+                document.documentElement.dataset.theme = next;
+                localStorage.setItem(THEME, next);
+                return render();
+            }
+            if (act === 'speak-word') {
+                const w = state.words[Number(a.dataset.i)];
+                if (w) speak(w.h);
+                return;
+            }
+            if (act === 'speak-text') return speak(a.dataset.t);
+            if (act === 'sound-test') return speak('你好，我在学中文。');
+            if (act === 'dict-add') {
+                const h = a.dataset.h;
+                if (!deckWord(h)) {
+                    state.words.push({ h, p: a.dataset.p, m: short(a.dataset.d.split('; ').slice(0, 3).join('; '), 140) });
+                    state.removed = state.removed.filter(x => x !== h);
+                    save();
+                }
+                return render();
+            }
+            if (act === 'dict-chars') { charsOpen = charsOpen === a.dataset.h ? '' : a.dataset.h; return render(); }
+            if (act === 'delete') {
+                const i = Number(a.dataset.i);
+                const w = state.words[i];
+                if (!w || !confirm('Remove ' + w.h + ' from your words?')) return;
+                if (SEED.some(s => s.h === w.h)) state.removed.push(w.h);
+                state.words.splice(i, 1);
+                save();
+                return render();
+            }
+            if (act === 'open-story') {
+                openPara = { kind: 'story', id: a.dataset.id };
+                gloss = null;
+                stopPlay();
+                window.scrollTo(0, 0);
+                return render();
+            }
+            if (act === 'open-saved') {
+                openPara = { kind: 'saved', id: a.dataset.id };
+                gloss = null;
+                stopPlay();
+                window.scrollTo(0, 0);
+                return render();
+            }
+            if (act === 'para-list') { openPara = null; gloss = null; stopPlay(); return render(); }
+            if (act === 'para-delete') {
+                const id = a.dataset.id;
+                if (!confirm('Delete this paragraph?')) return;
+                state.paragraphs = state.paragraphs.filter(p => p.id !== id);
+                openPara = null;
+                save();
+                return render();
+            }
+            if (act === 'tok') {
+                gloss = { n: Number(a.dataset.n), j: Number(a.dataset.j) };
+                render();
+                const s = curSents()[gloss.n];
+                if (s) speak(s.toks[gloss.j]);
+                return;
+            }
+            if (act === 'unsel') { gloss = null; return render(); }
+            if (act === 'sent') { stopPlay(); return speak(sentText(curSents()[Number(a.dataset.n)])); }
+            if (act === 'playall') {
+                if (playing >= 0) { stopPlay(); return render(); }
+                return playAll();
+            }
+            if (act === 'do-translate') return doTranslate();
+            if (act === 'save-para') {
+                const zh = tr.sents.map(s => sentText(s)).join('');
+                if (!zh) return;
+                state.paragraphs.push({
+                    id: 'p' + Date.now(),
+                    title: zh.slice(0, 14) + (zh.length > 14 ? '…' : ''),
+                    zh,
+                    en: tr.sents.map(s => s.en).filter(Boolean).join(' ')
+                });
+                save();
+                tr.saved = true;
+                return render();
+            }
+            if (act === 'export') return exportData();
+            if (act === 'import-pick') return document.getElementById('import').click();
+        });
+
+        app.addEventListener('input', e => {
+            if (e.target.id === 'trtext') { tr.text = e.target.value; return; }
+            if (e.target.id !== 'search') return;
+            search = e.target.value;
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => { if (view === 'words') render(); }, 150);
+            if (search.trim() && !DICT) loadDict().then(() => { if (view === 'words') render(); }, () => { });
+        });
+
+        let searchTimer = null;
+
+        app.addEventListener('change', e => {
+            if (e.target.id === 'import' && e.target.files[0]) return importData(e.target.files[0]);
+            if (e.target.id === 'rate') { state.rate = Number(e.target.value) || 0.7; save(); speak('你好，我在学中文。'); }
+            if (e.target.id === 'audiosrc') { state.audioSrc = e.target.value === 'device' ? 'device' : 'online'; onlineFailed = 0; save(); speak('你好，我在学中文。'); }
+            if (e.target.id === 'voice') { state.voice = e.target.value || null; save(); speak('你好，我在学中文。'); }
+        });
+
+        app.addEventListener('submit', e => {
+            e.preventDefault();
+            const f = e.target;
+            if (f.id === 'add') {
+                const h = f.h.value.trim();
+                const p = f.p.value.trim();
+                const m = f.m.value.trim();
+                if (!h || !p || !m) return;
+                const pinyin = /[0-5]/.test(p) ? syllables(p).map(x => x.sep ? x.s : numToMark(x.s)).join('') : p;
+                state.words.push({ h, p: pinyin, m });
+                state.removed = state.removed.filter(x => x !== h);
+                search = '';
+                save();
+                render();
+            }
+        });
+
+        app.addEventListener('keydown', e => {
+            if (e.target.id === 'trtext' && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                tr.text = e.target.value;
+                doTranslate();
+            }
+        });
+
+        render();
+    </script>
+</body>
+
+</html>
