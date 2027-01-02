@@ -27,6 +27,7 @@ p{margin:4px 0}.dim{color:var(--dim);font-size:14px}.big{font-size:34px;font-wei
 <h2>Open bets</h2><div id="open"></div>
 <h2>Results by strategy</h2><div id="strats"></div>
 <h2>Finished bets</h2><div id="recent"></div>
+<h2 id="ph" hidden>Practice only, no real money</h2><div id="prac"></div>
 <h2>On now and starting soon</h2><div id="games"></div>
 <noscript>This page needs JavaScript to load the live results.</noscript>
 <script>
@@ -39,13 +40,14 @@ function fill(id,L,none){$(id).replaceChildren(...(L.length?L:[el('p','dim',none
 const ct=n=>n+(n===1?' contract':' contracts');
 function show(d){
   const old=Date.now()/1000-d.t;
-  $('mode').textContent=(d.mode==='paper'?'Practice mode, no real money. ':'Live. ')+'Updated '+tm(d.t)+' PST.';
+  $('mode').textContent=({live:'Real money, 50¢ a bet. ',paused:'Real money, paused. '}[d.mode]||'Practice mode, no real money. ')+'Updated '+tm(d.t)+' PST.';
   $('old').hidden=old<600;$('old').textContent='The bot has not reported for '+Math.round(old/60)+' minutes.';
   $('bank').textContent=usd(d.bank);
-  const S=Object.values(d.strats),n=S.reduce((a,s)=>a+s.n,0),w=S.reduce((a,s)=>a+s.won,0),p=d.bank-d.start;
+  const S=Object.values(d.strats),real=d.mode!=='paper',n=d.n,w=d.nwon,p=d.bank-d.start,sr=s=>row(s.name,`${s.won} of ${s.n} won`+(s.open?`, ${s.open} open`:''),pl(s.pnl),usd(s.staked)+' bet',cls(s.pnl));
   $('sum').textContent=`Started with ${usd(d.start)} (${pl(p)}). ${w} of ${n} bets won. Watching ${d.watching} matches, ${d.live} on now.`;
   fill('open',d.open.map(b=>row(b.pick,b.game+', '+tm(b.t),Math.round(b.px*100)+'¢',ct(b.n)+', '+usd(b.usd))),'No open bets right now.');
-  fill('strats',S.filter(s=>s.n||s.open).map(s=>row(s.name,`${s.won} of ${s.n} won`+(s.open?`, ${s.open} open`:''),pl(s.pnl),usd(s.staked)+' bet',cls(s.pnl))),'No finished bets yet.');
+  fill('strats',S.filter(s=>s.live===real).map(sr),'No finished bets yet.');
+  const P=S.filter(s=>real&&!s.live);$('ph').hidden=!P.length;fill('prac',P.map(sr),'');
   fill('recent',d.recent.map(b=>row(b.pick,b.game+', '+tm(b.t,1),b.won==null?'Void':(b.won?'Won ':'Lost ')+pl(b.pnl),ct(b.n)+' at '+Math.round(b.px*100)+'¢',cls(b.pnl))),'No finished bets yet.');
   const now=Date.now()/1000;
   fill('games',(d.games||[]).map(g=>{const f=g.p==null||g.p>=.5;return row(g.a+' v '+g.b,(g.t<now?'Started ':'Starts ')+tm(g.t)+(g.bet?', we have a bet':''),g.p==null?'':Math.round((f?g.p:1-g.p)*100)+'%',g.p==null?'no price':(f?g.a:g.b).split(' ')[0]+' to win')}),'No matches in the next 30 minutes.');
